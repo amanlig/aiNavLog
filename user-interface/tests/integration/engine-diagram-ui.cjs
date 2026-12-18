@@ -12,7 +12,7 @@ const path=require('node:path');
  const button=name=>page.getByRole('button',{name,exact:true});
  const field=name=>page.getByRole('textbox',{name,exact:true});
  const call=async data=>{const config=await page.evaluate(()=>globalThis.__AINAVLOG_DESKTOP__);const r=await page.request.post(`${api}/maintenance`,{headers:{Origin:origin,'Content-Type':'application/json',...(config?{'X-AiNavLog-Token':config.token}:{})},data});const result=await r.json();assert(!result.error,JSON.stringify(result));return result;};
- await page.goto(`${origin}/mech/maintenance`);
+ await page.goto(`${origin}/mech/maintenance?view=2d`);
  await button('Add diagram').waitFor();
  assert.equal(await page.getByRole('img',{name:'Saved electrical system diagram'}).count(),0);
  const fixture=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=640;c.height=360;const g=c.getContext('2d');g.fillStyle='#eef3f6';g.fillRect(0,0,640,360);g.fillStyle='#234354';g.font='24px sans-serif';g.fillText('ENGINE VIEW — TEST FIXTURE',40,48);g.strokeStyle='#234354';g.lineWidth=4;g.strokeRect(160,90,320,210);g.fillStyle='#16887f';g.fillRect(272,153,96,54);g.fillStyle='#fff';g.font='15px sans-serif';g.fillText('Oil filter',287,185);return c.toDataURL('image/png');});
@@ -41,7 +41,7 @@ const path=require('node:path');
  await field('Work performed *').fill('Replaced engine oil filter');await button('Save service record').click();
  await page.getByText('Replaced engine oil filter',{exact:true}).waitFor();
  await page.reload();await page.getByText('Replaced engine oil filter',{exact:true}).waitFor();
- await page.goto(`${origin}/mech/maintenance`);await page.getByRole('heading',{name:'Upper view',exact:true}).waitFor();
+ await page.goto(`${origin}/mech/maintenance?view=2d`);await page.getByRole('heading',{name:'Upper view',exact:true}).waitFor();
  const active=name=>page.getByRole('heading',{name,exact:true});
  await active('Upper view').waitFor();
  // Saved views survive reload; touch tap, long hold and horizontal swipe remain distinct.
@@ -77,14 +77,14 @@ const path=require('node:path');
  assert.deepEqual((await call({op:'diagram_read'})).diagram,electrical);
  snapshot=await call({op:'list'});assert.equal(snapshot.entries.length,1);assert.equal(snapshot.entries[0].system,'engine');
  // Mouse hover still gives the Electrical-style service summary; drag is not swipe.
- const desktop=await browser.newPage({viewport:{width:1200,height:1000}});await desktop.goto(`${origin}/mech/maintenance`);await desktop.getByRole('heading',{name:'Upper view',exact:true}).waitFor();
+ const desktop=await browser.newPage({viewport:{width:1200,height:1000}});await desktop.goto(`${origin}/mech/maintenance?view=2d`);await desktop.getByRole('heading',{name:'Upper view',exact:true}).waitFor();
  const target=desktop.getByRole('button',{name:'Service details for Oil filter',exact:true});await target.hover();await desktop.getByLabel('Latest equipment service').waitFor();
  await desktop.getByText('Description: Replaced engine oil filter',{exact:true}).waitFor();
  const db=await desktop.getByTestId('maintenance-diagram-image').boundingBox();await desktop.mouse.move(db.x+db.width*.8,db.y+db.height*.7);await desktop.mouse.down();await desktop.mouse.move(db.x+db.width*.2,db.y+db.height*.7,{steps:8});await desktop.mouse.up();await desktop.getByRole('heading',{name:'Upper view',exact:true}).waitFor();
  await desktop.close();
  // Electrical still uses its original single diagram and history scope.
  await page.goto(`${origin}/elec/maintenance`);await button('1. House battery').click();await page.getByText('Description: No service history',{exact:true}).waitFor();await button('View service history').click();assert(page.url().includes('/elec/service-history'));assert.equal(await page.getByText('Replaced engine oil filter',{exact:true}).count(),0);
- await page.goto(`${origin}/mech/maintenance`);await active('Upper view').waitFor();
+ await page.goto(`${origin}/mech/maintenance?view=2d`);await active('Upper view').waitFor();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.getByRole('heading',{name:'Engine Maintenance',exact:true}).scrollIntoViewIfNeeded();
  const visibleDiagram=await page.getByTestId('maintenance-diagram-image').boundingBox();
@@ -98,7 +98,7 @@ const path=require('node:path');
    const isolated=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
    page=await isolated.newPage();page.on('pageerror',e=>errors.push(e.message));
    session=await isolated.newCDPSession(page);
-   await page.goto(`${origin}/mech/maintenance`);await active('Upper view').waitFor();
+   await page.goto(`${origin}/mech/maintenance?view=2d`);await active('Upper view').waitFor();
    await drag(dx,dy,multi,cancel);await active('Upper view').waitFor();
    await isolated.close();
  }

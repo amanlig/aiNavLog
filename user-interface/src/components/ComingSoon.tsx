@@ -11,7 +11,7 @@ export function ComingSoon({ feature, title, description }: { feature: Feature; 
   const s = makeStyles(c);
   return <SafeAreaView style={[s.safe, { backgroundColor: '#153b5e' }]} edges={['top', 'bottom']}><StatusBar style="light" /><AppHeader /><ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={s.page}>
     <Link href="/" style={s.back}>← Home</Link><View style={s.icon}><FeatureIcon feature={feature} /></View>
-    <Text accessibilityRole="header" style={s.title}>{title}</Text><Text style={s.badge}>Coming next</Text><Text style={s.description}>{description}</Text>
+    <Text accessibilityRole="header" style={s.title}>{title}</Text>{feature !== 'engine' && <Text style={s.badge}>Coming next</Text>}<Text style={s.description}>{description}</Text>
     {feature === 'engine' && <Link href="/mech/maintenance" style={s.back}>Maintenance Logs →</Link>}
   </ScrollView></SafeAreaView>;
 }

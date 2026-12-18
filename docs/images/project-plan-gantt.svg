@@ -1,1 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1065 672" role="img" aria-labelledby="title desc"><title id="title">aiNavLog project schedule, November 2026 to January 2027</title><desc id="desc">Provisional schedule starts with electrical stabilization on November 23, followed by engine, route, authentication and route story. Distribution and CI follow-up run in parallel.</desc><style>text{font-family:Arial,sans-serif;fill:#193149}.h{font-size:26px;font-weight:bold}.label{font-size:15px}.small{font-size:13px;fill:#52697f}</style><rect width="1065" height="672" fill="white"/><text x="25" y="40" class="h">aiNavLog · revised project schedule</text><text x="25" y="70" class="label">Rebaselined November 21, 2026 · planning targets, subject to review</text><rect x="25" y="94" width="16" height="16" rx="3" fill="#285d99"/><text x="49" y="107" class="small">Planned work</text><rect x="325" y="94" width="16" height="16" rx="3" fill="#148576"/><text x="349" y="107" class="small">Parallel follow-up</text><path d="M335 150V552" stroke="#e0e7ef"/><text transform="translate(339,160) rotate(-35)" class="small">Nov 23</text><path d="M405 150V552" stroke="#e0e7ef"/><text transform="translate(409,160) rotate(-35)" class="small">Nov 30</text><path d="M475 150V552" stroke="#e0e7ef"/><text transform="translate(479,160) rotate(-35)" class="small">Dec 07</text><path d="M545 150V552" stroke="#e0e7ef"/><text transform="translate(549,160) rotate(-35)" class="small">Dec 14</text><path d="M615 150V552" stroke="#e0e7ef"/><text transform="translate(619,160) rotate(-35)" class="small">Dec 21</text><path d="M685 150V552" stroke="#e0e7ef"/><text transform="translate(689,160) rotate(-35)" class="small">Dec 28</text><path d="M755 150V552" stroke="#e0e7ef"/><text transform="translate(759,160) rotate(-35)" class="small">Jan 04</text><path d="M825 150V552" stroke="#e0e7ef"/><text transform="translate(829,160) rotate(-35)" class="small">Jan 11</text><path d="M895 150V552" stroke="#e0e7ef"/><text transform="translate(899,160) rotate(-35)" class="small">Jan 18</text><path d="M965 150V552" stroke="#e0e7ef"/><text transform="translate(969,160) rotate(-35)" class="small">Jan 25</text><rect x="15" y="180" width="1035" height="62" fill="#f5f8fb"/><text x="25" y="213" class="label">Electrical / mobile stabilization</text><rect x="335" y="197" width="120" height="27" rx="5" fill="#285d99"/><text x="342" y="216" style="font:12px Arial;fill:white">Nov 23–Dec 04</text><path d="M450.0 203l7 7-7 7-7-7Z" fill="white" stroke="#193149"><title>Review 2026-12-04</title></path><text x="25" y="275" class="label">Engine</text><rect x="475" y="259" width="120" height="27" rx="5" fill="#285d99"/><text x="482" y="278" style="font:12px Arial;fill:white">Dec 07–Dec 18</text><path d="M590.0 265l7 7-7 7-7-7Z" fill="white" stroke="#193149"><title>Review 2026-12-18</title></path><rect x="15" y="304" width="1035" height="62" fill="#f5f8fb"/><text x="25" y="337" class="label">Route</text><rect x="615" y="321" width="120" height="27" rx="5" fill="#285d99"/><text x="622" y="340" style="font:12px Arial;fill:white">Dec 21–Jan 01</text><path d="M720.0 327l7 7-7 7-7-7Z" fill="white" stroke="#193149"><title>Review 2026-12-31</title></path><text x="25" y="399" class="label">Authentication / authorization</text><rect x="755" y="383" width="120" height="27" rx="5" fill="#285d99"/><text x="762" y="402" style="font:12px Arial;fill:white">Jan 04–Jan 15</text><path d="M870.0 389l7 7-7 7-7-7Z" fill="white" stroke="#193149"><title>Review 2027-01-15</title></path><rect x="15" y="428" width="1035" height="62" fill="#f5f8fb"/><text x="25" y="461" class="label">Route story</text><rect x="895" y="445" width="120" height="27" rx="5" fill="#285d99"/><text x="902" y="464" style="font:12px Arial;fill:white">Jan 18–Jan 29</text><path d="M1010.0 451l7 7-7 7-7-7Z" fill="white" stroke="#193149"><title>Review 2027-01-29</title></path><text x="25" y="523" class="label">Distribution / CI follow-up</text><rect x="335" y="507" width="680" height="27" rx="5" fill="#148576"/><text x="342" y="526" style="font:12px Arial;fill:white">Nov 23–Jan 29</text><path d="M450.0 513l7 7-7 7-7-7Z" fill="white" stroke="#193149"><title>Review 2026-12-04</title></path><text x="25" y="580" class="small">Diamonds mark reviews. Distribution / CI is reviewed at each milestone; its first review is December 4.</text><text x="25" y="605" class="small">Dates are planning targets and may change as scope and capacity are reviewed.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="754" viewBox="0 0 1180 754" role="img" aria-labelledby="title desc">
+<title id="title">aiNavLog project plan, December 18, 2026</title>
+<desc id="desc">Maintenance verified on three platforms. Google and Facebook sign-in precedes the route log. Live engine status is deferred beyond the January prototype.</desc>
+<style>text{font-family:Arial,sans-serif}</style>
+<rect x="0" y="0" width="1180" height="754" rx="0" fill="white"/>
+<rect x="0" y="0" width="1180" height="106" rx="0" fill="#102e45"/>
+<text x="28" y="45" font-size="32" fill="white" font-weight="700" text-anchor="start">aiNavLog  /  Project plan</text>
+<text x="1150" y="43" font-size="17" fill="#a2eadb" font-weight="700" text-anchor="end">18 DEC 2026</text>
+<text x="28" y="81" font-size="21" fill="white" font-weight="400" text-anchor="start">Maintenance verified on Windows 0.1.16, iOS 1.0.0 (16) and Android 1.0.0 (16)</text>
+<text x="28" y="145" font-size="16" fill="#456073" font-weight="700" text-anchor="start">JAN 2027 PROTOTYPE</text>
+<text x="330" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Nov 23</text>
+<rect x="326" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
+<text x="414" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Nov 30</text>
+<rect x="410" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
+<text x="498" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Dec 07</text>
+<rect x="494" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
+<text x="582" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Dec 14</text>
+<rect x="578" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
+<text x="666" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Dec 21</text>
+<rect x="662" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
+<text x="750" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Dec 28</text>
+<rect x="746" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
+<text x="834" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Jan 04</text>
+<rect x="830" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
+<text x="918" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Jan 11</text>
+<rect x="914" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
+<text x="1002" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Jan 18</text>
+<rect x="998" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
+<text x="1086" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Jan 25</text>
+<rect x="1082" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
+<rect x="24" y="160" width="1128" height="1" rx="0" fill="#d6e3ec"/>
+<text x="28" y="187" font-size="19" fill="#102e45" font-weight="700" text-anchor="start">Electrical stabilization</text>
+<text x="28" y="209" font-size="16" fill="#96520d" font-weight="400" text-anchor="start">Original window</text>
+<rect x="326" y="175" width="144" height="36" rx="6" fill="#96520d"/>
+<text x="398" y="199" font-size="16" fill="white" font-weight="700" text-anchor="middle">Nov 23–Dec 4</text>
+<rect x="24" y="226" width="1128" height="1" rx="0" fill="#d6e3ec"/>
+<text x="28" y="253" font-size="19" fill="#102e45" font-weight="700" text-anchor="start">Engine maintenance</text>
+<text x="28" y="275" font-size="16" fill="#087564" font-weight="400" text-anchor="start">Verified</text>
+<rect x="494" y="241" width="144" height="36" rx="6" fill="#087564"/>
+<text x="566" y="265" font-size="16" fill="white" font-weight="700" text-anchor="middle">Dec 7–18</text>
+<rect x="24" y="292" width="1128" height="1" rx="0" fill="#d6e3ec"/>
+<text x="28" y="319" font-size="19" fill="#102e45" font-weight="700" text-anchor="start">Google and Facebook sign-in</text>
+<text x="28" y="341" font-size="16" fill="#225d9f" font-weight="400" text-anchor="start">Next</text>
+<rect x="662" y="307" width="144" height="36" rx="6" fill="#225d9f"/>
+<text x="734" y="331" font-size="16" fill="white" font-weight="700" text-anchor="middle">Dec 21–Jan 1</text>
+<rect x="24" y="358" width="1128" height="1" rx="0" fill="#d6e3ec"/>
+<text x="28" y="385" font-size="19" fill="#102e45" font-weight="700" text-anchor="start">Route log</text>
+<text x="28" y="407" font-size="16" fill="#225d9f" font-weight="400" text-anchor="start">Planned</text>
+<rect x="830" y="373" width="144" height="36" rx="6" fill="#225d9f"/>
+<text x="902" y="397" font-size="16" fill="white" font-weight="700" text-anchor="middle">Jan 4–15</text>
+<rect x="24" y="424" width="1128" height="1" rx="0" fill="#d6e3ec"/>
+<text x="28" y="451" font-size="19" fill="#102e45" font-weight="700" text-anchor="start">Route story</text>
+<text x="28" y="473" font-size="16" fill="#225d9f" font-weight="400" text-anchor="start">Planned</text>
+<rect x="998" y="439" width="144" height="36" rx="6" fill="#225d9f"/>
+<text x="1070" y="463" font-size="16" fill="white" font-weight="700" text-anchor="middle">Jan 18–29</text>
+<rect x="24" y="490" width="1128" height="1" rx="0" fill="#d6e3ec"/>
+<text x="28" y="517" font-size="19" fill="#102e45" font-weight="700" text-anchor="start">Distribution and CI</text>
+<text x="28" y="539" font-size="16" fill="#456073" font-weight="400" text-anchor="start">Ongoing</text>
+<rect x="326" y="505" width="816" height="36" rx="6" fill="#456073"/>
+<text x="734" y="529" font-size="16" fill="white" font-weight="700" text-anchor="middle">Review delivery and automated checks at each milestone</text>
+<rect x="24" y="566" width="1132" height="66" rx="8" fill="#e7f2ff"/>
+<text x="40" y="606" font-size="16" fill="#225d9f" font-weight="700" text-anchor="start">DEC 31 REVIEW</text>
+<text x="212" y="606" font-size="20" fill="#102e45" font-weight="700" text-anchor="start">Verify Google and Facebook sign-in and access to existing boat records.</text>
+<rect x="24" y="642" width="1132" height="66" rx="8" fill="#fff3e2"/>
+<text x="40" y="682" font-size="16" fill="#96520d" font-weight="700" text-anchor="start">DEFERRED</text>
+<text x="212" y="682" font-size="19" fill="#102e45" font-weight="400" text-anchor="start">Live Engine status  •  DataHub Pro access for aiNavLog is unconfirmed.</text>
+<text x="28" y="737" font-size="16" fill="#456073" font-weight="400" text-anchor="start">Electrical recovery and data retention still need testing. Dates are provisional. Route story is a separate follow-up.</text>
+</svg>

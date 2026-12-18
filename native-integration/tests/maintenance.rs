@@ -99,3 +99,39 @@ fn scoped_diagram_commands_keep_multiple_engine_views_and_electrical_separate() 
     assert!(call(json!({"op":"diagram_list","system":"both"}))["error"].is_string());
     let _ = std::fs::remove_file(path);
 }
+
+#[test]
+fn engine_edit_preserves_identity_and_rejects_stale_details() {
+    let path = std::env::temp_dir().join(format!("engine-edit-{}.sqlite3", std::process::id()));
+    let call = |request: Value| -> Value {
+        serde_json::from_str(&execute(&path, &request.to_string())).unwrap()
+    };
+    let list = call(json!({"op":"list"}));
+    let original = list["equipment"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["id"] == "main-engine")
+        .unwrap();
+    let mut edited = original.clone();
+    edited["model"] = json!("4108");
+    let edit = |item: &Value| {
+        call(json!({"op":"edit_engine_equipment","original":original,"equipment":item}))
+    };
+    assert_eq!(edit(&edited)["ok"], true);
+    assert_eq!(edit(&edited)["ok"], true);
+    edited["model"] = json!("stale");
+    assert!(edit(&edited)["error"].is_string());
+    edited["id"] = json!("house-battery");
+    assert!(edit(&edited)["error"].is_string());
+    assert_eq!(
+        call(json!({"op":"list"}))["equipment"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["id"] == "main-engine")
+            .unwrap()["model"],
+        "4108"
+    );
+    std::fs::remove_file(&path).unwrap();
+}

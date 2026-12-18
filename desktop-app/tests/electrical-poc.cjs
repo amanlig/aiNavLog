@@ -97,7 +97,10 @@ const assert=require('node:assert/strict');
   await button('Edit equipment links').click();await button('Add component manually').click();await field('Equipment name').waitFor();await assertNoLinking();await button('Close review').click();await button('Cancel diagram changes').click();
   // Engine still supports one component shared between multiple views.
   await call({op:'diagram_save',system:'engine',diagramId:'upper',name:'Upper view',baseRevision:null,equipment:[],diagram:{...diagram,revision:'poc-engine',areas:[{...diagram.areas[0],equipmentId:'main-engine'}]}});
-  await page.goto(`${origin}/mech/maintenance`);await button('1. Main engine').click();await button('Edit equipment details').click();
+  await page.goto(`${origin}/mech/maintenance`);await button('Import 3D model').waitFor();
+  assert.equal(await button('2D diagrams').count(),0);
+  assert.equal(await button('Record completed work').count(),0);
+  await page.goto(`${origin}/mech/maintenance?view=2d`);await button('1. Main engine').click();await button('Edit equipment details').click();
   await button('Create separate equipment').waitFor();assert(await page.getByRole('button',{name:/^Link /}).count()>0);
   assert.deepEqual(errors,[]);
   console.log('PASS: Electrical hover shows latest service on-screen for upper/lower components of tall diagrams, after closing an editor before save, and dismisses on exit; linking controls absent for existing/new components and after reload; top-bar Save changes stays accessible on resize/scroll/zoom, preserves drafts and persists metadata from a small scaled window; saved equipment identity and service history retained; Engine linking preserved.');

@@ -3,7 +3,7 @@
 **Confirmed storage decision — October 28, 2026:** SQLite, accessed through Rust `rusqlite` with bundled SQLite, is the local structured database for the 2027 iOS/Android beta. See [ADR-0001](decisions/0001-sqlite-local-storage.md) for scope, current implementation and remaining work. Existing AsyncStorage preferences and protected credential storage remain separate.
 
 **Created:** October 5, 2026. **Schedule rebaselined:** November 21, 2026.
-**Target:** complete and validate the current proof of concept, then develop the
+**January 2027 target.** Release the prototype (proof of concept), then develop the
 minimum viable product (MVP) as the beta version. Dates use
 America/Vancouver. The windows below are planning targets, not delivery promises;
 review scope and capacity at each scheduled checkpoint. Public-store release is not scheduled.
@@ -13,48 +13,53 @@ The **beta version is the MVP**, a later product stage; internal TestFlight and
 Google Play builds of the POC do not by themselves mean the MVP is complete or
 ready for beta. MVP scope and acceptance criteria remain to be agreed.
 
-**Current checkpoint:** the owner reports the diagram touch behavior verified on
-Windows, Android and iOS. Exact build numbers and individual test steps were not
-recorded. Android build 11 reached the Play internal track; build 13 submissions
-were scheduled for TestFlight and Play, but completion and tested versions were
-not independently verified. The online diagram scan gateway exists; seamless
-upload scanning and user authentication remain unfinished. The electrical schematic
-editor and offline AI are deferred. See the [latest handoff](status/status-2026-11-20.md).
+## December 18, 2026 checkpoint
 
-The October checkpoints, detailed slice notes and risk dates
-below are historical evidence where they conflict with the November 21 schedule.
-Open acceptance gaps remain open until verified or explicitly deferred.
+The owner verified the maintenance update on **Windows 0.1.16, iOS 1.0.0 (16)
+and Android 1.0.0 (16)**. The [December 18 handoff](status/status-2026-12-18.md)
+records the tests, installer checksum and mobile submissions.
 
-## Engine maintenance source update — November 24
+**Google and Facebook sign-in comes next.** At the December 31 review,
+verify both providers, session handling and access to existing boat records.
+The route log follows on January 4, with a January 15 review of recording,
+local storage, playback and location gaps.
 
-Shared Electrical maintenance flow extended to Engine with multiple uploaded 2D
-views of the same 3D engine: upper, port side, starboard side and bottom (plus
-front/rear/custom). Electrical is the shared layout/control baseline; the Engine-specific
-interaction is horizontal finger swiping between saved views. Tap/hold/hover
-and equipment dialogs use the same implementation. Shared equipment IDs link
-all views to one Engine service history. SQLite schema 5 preserves the existing
-Electrical diagram and records. New native delivery and device acceptance remain
-pending; engine telemetry is still unfinished. See
-[implementation and validation](engine-maintenance-diagrams.md).
+**January release scope.** Engine maintenance stays in the prototype. Live
+Engine status is deferred. The [DataHub Pro blocker](#engine-telemetry-blocker)
+affects future telemetry work only. No exact release day has been set.
+
+![aiNavLog project schedule and open work](images/project-plan-gantt.svg)
+
+[Open the full-size chart](images/project-plan-gantt.svg) · [Review the schedule](#schedule--rebaselined-november-21)
 
 ## Proof-of-concept success conditions
 
-The owner defines the POC as successful when all five conditions are met:
+| Owner requirement | December 18 assessment | Remaining evidence |
+| --- | --- | --- |
+| Deploy to iPhone, Android and Windows | **Verified** on all three platforms | Keep the tested builds as the regression baseline. |
+| Authenticate with Google and Facebook | **Planned next** | Verify each provider, session handling and access to local boat records. |
+| Electrical status and maintenance | **Partial**. The 2D maintenance workflow is provisionally accepted. The iPhone received simulated battery readings. | Test Bluetooth recovery, permissions and reading retention across restart and update. Verify Android reception and agree on required hardware evidence. |
+| Engine maintenance | **Verified** on all three platforms | Preserve the 3D model, equipment links, calendars and service history. Live readings are outside January scope. |
+| Route log | **Planned** | Record, save, reopen and display a route with timestamps and visible gaps. |
 
-1. Deploy the app to **iPhone, Android and Windows**.
-2. Authenticate with **Google and Facebook**.
-3. Provide **electrical status and maintenance**.
-4. Provide **engine status and maintenance**.
-5. Provide a **route log**.
+All five conditions must pass for the POC to succeed. Route story is a separate
+follow-up. The owner still needs to agree on the simulator and hardware evidence
+required for Electrical status.
 
-These are the POC acceptance conditions, not a statement that the POC is already
-complete. Deployment and diagram touch behavior have evidence on the three
-platforms, but that alone does not establish all five conditions. Authentication,
-engine status and route logging still need implementation and verification; the
-specific test cases and whether simulated or physical inputs satisfy each status
-condition remain to be agreed. MVP development follows a successful POC; the
-MVP is the version intended for beta testing. Route story is separately scheduled
-and is not one of these five POC success conditions.
+### Maintenance delivered
+
+- Engine opens the [3D viewer](engine-maintenance-diagrams.md) for GLB or binary STL.
+  The owner confirmed importing the Perkins 4.108(M) sample and editing equipment
+  on iPhone. Named parts can link to existing equipment and its service history.
+  Saved 2D Engine diagrams remain accessible separately. Electrical keeps its 2D viewer.
+- Calendars cover manufacture, installation, work and next service dates. New work
+  defaults to the current equipment. Save errors appear beside the button and
+  the saved record appears in that equipment’s history.
+- The [model backlog](backlog.md#3d-engine-maintenance-and-model-creation) covers
+  validating the illustrative geometry, remapping links and restoring models.
+  SQLite backups alone exclude the model and its part links.
+
+The December checkpoint and schedule below take precedence over older dated notes.
 
 ## Historical completion checkpoint — October 30
 
@@ -96,44 +101,40 @@ and [Device Interface implementation view](device-interface-implementation-view.
 
 ## Schedule — rebaselined November 21
 
-The next working session is **Monday, November 23**. The plan reserves two weeks
-for stabilization and scope decisions before the next feature slice. Dates are
-provisional and assume one primary development stream;
-they do not assume simultaneous delivery of all features.
+Updated December 18. The original windows below distinguish the work completed
+from outstanding acceptance checks. Future dates remain provisional.
 
-| Workstream | Planned window | Review | Expected outcome / dependency |
+| Workstream | Window | Review | Outcome or next check |
 | --- | --- | --- | --- |
-| Electrical and mobile stabilization | Nov 23–Dec 4, 2026 | Fri Dec 4 | Review owner-reported touch acceptance and installed builds; verify store delivery, persistence, lifecycle and outstanding Electrical gaps, or explicitly defer them. Define the next slice and scope. |
-| Engine | Dec 7–18, 2026 | Fri Dec 18 | Agree measurements and source; demonstrate a simulated end-to-end path. Physical hardware compatibility remains a separate gate. |
-| Route | Dec 21, 2026–Jan 1, 2027 | Thu Dec 31 | Record, save, reopen and display a route; disclose location and offline limitations. |
-| Authentication / authorization | Jan 4–15, 2027 | Fri Jan 15 | Implement and verify both Google and Facebook sign-in; agree account ownership policy and access boundaries. |
-| Route story | Jan 18–29, 2027 | Fri Jan 29 | Preview and explicitly export/share a story from saved route data. |
-| Distribution / CI follow-up | Parallel, reviewed at each milestone | First review Dec 4 | Check actual TestFlight and Play availability, physical acceptance, failed-check gate and runner compatibility without assuming store processing succeeds. |
+| Electrical and mobile stabilization | Nov 23–Dec 4, 2026 | Dec 4 target | Electrical maintenance provisionally accepted. Radio and lifecycle checks remain open. |
+| Engine maintenance | Dec 7–18, 2026 | Dec 18 | Maintenance verified across platforms. Live Engine status is deferred beyond the prototype. |
+| Google and Facebook sign-in | Dec 21, 2026–Jan 1, 2027 | Dec 31 | Verify both sign-in methods, session handling and access to boat records. |
+| Route log | Jan 4–15, 2027 | Jan 15 | Review the local recording and replay flow, location permissions and offline limits. |
+| Route story | Jan 18–29, 2027 | Jan 29 | Preview and explicitly export or share a story from a saved route. |
+| Distribution and CI | Parallel | Each checkpoint | Deployment verified. Check runner compatibility and demonstrate that a failing check blocks delivery. |
 
-The remaining dates are provisional and may be revised as capacity, dependencies
-and acceptance evidence become clearer. No public-release date is scheduled.
-
-![aiNavLog revised project schedule](images/project-plan-gantt.svg)
-
-[Open the full-size Gantt chart](images/project-plan-gantt.svg). The editable Mermaid version follows.
+The editable schedule uses exclusive end dates. Electrical stabilization shows
+its original work window. Remaining Electrical checks have no assigned dates.
 
 ```mermaid
 gantt
-    title aiNavLog — provisional schedule from November 23, 2026
+    title aiNavLog — December 18 checkpoint
     dateFormat YYYY-MM-DD
     axisFormat %b %d
-    section Foundation
-    Electrical stabilization            :electrical, 2026-11-23, 2026-12-05
-    Electrical review                   :milestone, 2026-12-04, 0d
-    Engine                              :engine, 2026-12-07, 2026-12-19
-    Engine review                       :milestone, 2026-12-18, 0d
-    section Feature slices
-    Route                               :route, 2026-12-21, 2027-01-02
-    Authentication and authorization    :auth, 2027-01-04, 2027-01-16
+    todayMarker off
+    section Maintenance
+    Electrical stabilization window     :electrical, 2026-11-23, 2026-12-05
+    Engine maintenance                  :done, engine, 2026-12-07, 2026-12-19
+    Verified on three platforms         :milestone, done, verified, 2026-12-18, 0d
+    section Provisional
+    Google and Facebook sign-in         :auth, 2026-12-21, 2027-01-02
+    Sign-in review                      :milestone, 2026-12-31, 0d
+    Route log                           :route, 2027-01-04, 2027-01-16
+    Route review                        :milestone, 2027-01-15, 0d
     Route story                         :story, 2027-01-18, 2027-01-30
+    section Ongoing
+    Distribution and CI                 :delivery, 2026-11-23, 2027-01-30
 ```
-
-Mermaid end dates are exclusive. The prior October schedule is retained as historical evidence below.
 
 ### Historical October 16 checkpoint and reason for change
 
@@ -152,13 +153,10 @@ then shifts Engine, Route and Authentication two weeks later. Route Story moves
 to January rather than depending on uninterrupted holiday capacity. The original
 Oct 5–Dec 13 schedule remains historical; it is superseded by this table.
 
-Jan 29 is a **beta-readiness review**, not a promised public release. Physical
-BMV/engine access, device coverage, native integration, event-history scope and
-store processing may require further work. Reassess dates at Oct 23 and Oct 30;
-do not move to Engine with an unaccepted Electrical gap. No new cloud build,
-submission or purchase is triggered by this plan update.
+The owner later removed the beta-readiness review from the active schedule.
+January 29 now covers Route story only. See the [schedule correction](status/status-2026-11-20.md).
 
-### Immediate execution gates
+### Historical October execution gates
 
 | Target | Evidence required |
 | --- | --- |
@@ -168,7 +166,7 @@ submission or purchase is triggered by this plan update.
 | Oct 30 | Deliver a native-enabled build through established distribution; verify updating the installed demo. Claim stored-reading retention only after phone storage exists and an update test passes |
 | Nov 13 | Review Android native/device evidence independently; do not treat the emulator's install or iPhone pass as Android radio qualification |
 
-The October 16 checkpoint and execution gates below are historical; use the November 21 schedule above for current planning.
+The October 16 checkpoint and execution gates are historical. Use the December 18 update above for current planning.
 
 ## Delivery approach
 
@@ -328,18 +326,16 @@ for the repeatable demonstration and browser test.
 
 ## 2. POC distribution and future MVP beta distribution
 
-**Status — October 28, 2026:** signed distribution and both automated CI delivery
-paths are established. Latest recorded native versions are iPhone 1.0.0/build 6
-and Android 1.0.0/code 7. October 26 handoff records Android build and exact Play
-internal submission as finished; do not duplicate them. iPhone simulator reception
-is owner-confirmed. Physical Android, complete native lifecycle acceptance and
-stored-reading retention across updates remain open.
+**December 18, 2026.** The owner verified Windows 0.1.16 and both mobile
+1.0.0 build 16 releases. Distribution uses the standard Windows NSIS installer,
+Apple TestFlight and Google Play internal testing. Native Bluetooth lifecycle
+and stored-reading retention across updates remain separate acceptance checks.
 
 The shared package/bundle ID is `com.kodekomplete.com.ainavlog`; App Store Connect
 ID is `6823786033`. EAS Build/Submit and GitHub Actions now provide both delivery
 paths. Expo and store submission credentials were configured privately and successful
 hosted submissions demonstrated their use. Preserve signing identities. Future builds
-must use unused counters above the latest recorded iOS 6 / Android 7 after checking EAS and the relevant store; do not
+must use unused counters above the verified build 16 on each platform after checking EAS and the relevant store; do not
 rerun a successful release simply to inspect status.
 
 ### CI/CD completed and remaining acceptance
@@ -373,8 +369,7 @@ See [October 20 evidence](status/status-2026-10-20.md),
 [build/deployment architecture](mobile-build-deployment.md) and
 [iOS workflow](ios-testflight.md).
 
-The Oct 30 native acceptance/update-retention and Nov 13 cross-platform reviews
-remain targets. Working reception does not establish restart or update retention.
+Reading retention across restarts and updates still requires device testing.
 
 **Repeatable release workflow:** validate a concrete change → produce a versioned,
 signed artifact → install and smoke-test → distribute to the selected testers →
@@ -416,6 +411,26 @@ review timelines remain uncertain.
 
 ## 3. Engine
 
+**January 2027 prototype.** Retain the verified maintenance workflow, including
+manual equipment hours. Live readings, telemetry alerts and automatic engine
+hours are outside the release criteria.
+
+### Engine telemetry blocker
+
+**RISK-03 · Deferred beyond January 2027.** We have no confirmed local interface
+for aiNavLog to read engine data from PredictWind DataHub Pro. PredictWind's
+tracking display alone does not establish that third-party apps can retrieve
+the same values. Its documented Wi-Fi feed omits engine PGNs 127488 and 127489.
+See [RES-01](#res-01--explore-predictwind-datahub-pro-benefits-for-ainavlog)
+for the vendor references.
+
+Keep both simulations paused. To reopen the work, obtain vendor documentation
+or a working example that exposes RPM and dynamic readings such as oil pressure.
+Confirm the transport, data format and compatibility with the Bluetooth-only
+instrument policy before scheduling implementation.
+
+### Future telemetry work after the blocker clears
+
 **Shared operational history:** Electrical and Engine should use the common event,
 response and recurrence requirements in the [maritime alignment research](research/maritime-risk-alignment.md#product-requirements).
 Electrical introduces the model around agreed voltage conditions; Engine reuses it
@@ -437,27 +452,11 @@ documented. Real engine compatibility is not inferred from simulator success.
 **Dependency:** engine hardware/gateway and measurement set are not selected yet.
 Resolve them before committing to a physical demo; beta instrument connectivity
 remains Bluetooth-only and Wi-Fi remains shelved.
-This is an open high-priority risk (RISK-03 below), not a confirmed integration
-path. At the Oct 23 discovery gate, identify the engine model and available interfaces;
-make the scope decision by Oct 30 before Engine starts Nov 2. If unresolved,
-explicitly scope the Nov 13 milestone as simulated-only with physical integration
-deferred. Any necessary hardware procurement has its own lead time.
+RISK-03 remains open. The Perkins model supplies a visual reference only.
+Confirm installed instruments and available signals before selecting a gateway.
+Document which simulated readings can be tested while hardware access is pending.
 
-## 4. Route
-
-**Week 1:** establish the route/track data model, location source and permissions;
-implement start/stop recording and local position persistence. Select map rendering
-and attribution requirements. Preserve timestamps and distinguish simulated tracks.
-
-**Week 2:** display live and saved tracks, reopen routes, and handle denied location
-permission, signal loss, cancellation and app restart without inventing geometry.
-Provide an explicit local route/media association for the later story slice.
-
-**Done:** a short route can be recorded, saved, reopened and displayed. Available
-offline recording/display behavior is documented; map availability and background
-recording are validated or clearly identified as unsupported. No cloud log upload.
-
-## 5. Authentication / authorization
+## 4. Authentication / authorization
 
 **Week 1:** finalize the ownership/access policy designed in slice 1 and choose the
 identity/session architecture. Implement Google and Facebook sign-in and protected
@@ -475,6 +474,20 @@ Provider coverage and outstanding console/review requirements are explicit.
 service, and account/boat access rules must be resolved early. This plan does not
 introduce cloud boat-data synchronization or assume multi-user sharing is selected.
 See [authentication architecture](../architecture.md#47-authentication-with-google-facebook-and-apple).
+
+## 5. Route
+
+**Week 1:** establish the route/track data model, location source and permissions;
+implement start/stop recording and local position persistence. Select map rendering
+and attribution requirements. Preserve timestamps and distinguish simulated tracks.
+
+**Week 2:** display live and saved tracks, reopen routes, and handle denied location
+permission, signal loss, cancellation and app restart without inventing geometry.
+Provide an explicit local route/media association for the later story slice.
+
+**Done:** a short route can be recorded, saved, reopened and displayed. Available
+offline recording/display behavior is documented; map availability and background
+recording are validated or clearly identified as unsupported. No cloud log upload.
 
 ## 6. Route story
 
@@ -500,15 +513,15 @@ to assign; access, budgets and supplier commitments are not assumed confirmed.
 
 | ID / priority | External dependency | Risk and affected outcome | Mitigation / fallback | Proposed owner / resolution checkpoint |
 | --- | --- | --- | --- | --- |
-| RISK-01 / High | Apple Developer Program, App Store Connect, signing and TestFlight/App Review. **Initial setup resolved Oct 16; CI delivery verified Oct 20:** TestFlight build 3 owner-verified on iPhone 13; native build 6 reception confirmed Oct 26/28; update-data retention and later review remain open. | Enrollment or account access, signing failures, review rejection or resubmission can delay iPhone installs and distribution. Reviewers may be unable to exercise hardware-dependent screens. | Establish account ownership and signing during Electrical; prove a signed install early. Prepare accurate privacy/permission disclosures and reviewer demo access with clearly labeled simulated data. Reserve review/rework contingency; distinguish internal testing, external beta approval and public publication. | Product owner: accounts/access; developer: signing/submission. Initial install achieved Oct 16; native-build/update review Oct 30; final readiness review Jan 29. |
-| RISK-02 / High | Google Play Console, account verification, app signing, testers and review. **Confirmed Oct 13:** organization developer account created, paid and verified; internal release available Oct 14; emulator install confirmed Oct 16; CI-delivered code 3 update/runtime checks passed Oct 20; physical Android, native reception and production review remain pending. | Later native builds, signing compatibility, tester access or store review can delay Android delivery. This is an organization account; do not apply personal-account waiting periods as a current project blocker. | Preserve the accepted upload key and package. Test installed-app updates, complete Android runtime/device evidence and recruit representative beta testers. Review production requirements when public submission is planned. | Product owner: account/tester coordination; developer: artifacts/submission. Initial account/distribution achieved; native-update checkpoint Oct 30; Android qualification review Nov 13; production readiness separately. |
-| RISK-03 / High | Engine manufacturer, installed engine/ECU, available sensors and compatible gateway | **The engine device interface is currently unknown.** Signals may be analog, proprietary or available only through an unconfirmed gateway. Missing public protocol documentation, unsupported measurements, no beta-compatible Bluetooth path, cost or procurement delays can prevent a real engine vertical slice within two weeks. | Identify engine make/model/year, existing instruments, connectors, protocols and required measurements. Verify vendor documentation and a feasible read-only Bluetooth gateway before claiming support. Build a simulator behind the same interface. If unresolved, deliver a clearly simulated engine UI and explicitly defer/replan physical integration; do not silently substitute Wi-Fi or infer compatibility. | Product owner: boat/engine details and access; developer: protocol/gateway feasibility. Discovery Oct 23; source/simulated-only scope decision Oct 30 before Engine starts Nov 2. |
+| RISK-01 / High | Apple Developer Program, App Store Connect, signing and TestFlight/App Review. **Initial setup resolved Oct 16; CI delivery verified Oct 20:** TestFlight build 3 owner-verified on iPhone 13; native build 6 reception confirmed Oct 26/28; update-data retention and later review remain open. | Enrollment or account access, signing failures, review rejection or resubmission can delay iPhone installs and distribution. Reviewers may be unable to exercise hardware-dependent screens. | Establish account ownership and signing during Electrical; prove a signed install early. Prepare accurate privacy/permission disclosures and reviewer demo access with clearly labeled simulated data. Reserve review/rework contingency; distinguish internal testing, external beta approval and public publication. | Product owner: accounts/access; developer: signing/submission. Initial install achieved Oct 16; native-build/update review Oct 30; public release review unscheduled. |
+| RISK-02 / High | Google Play Console, account verification, app signing, testers and review. **Confirmed Oct 13:** organization developer account created, paid and verified; internal release available Oct 14; emulator install confirmed Oct 16; CI-delivered code 3 update/runtime checks passed Oct 20; Android build 16 owner-verified Dec 18. Radio qualification and production review remain open. | Later native builds, signing compatibility, tester access or store review can delay Android delivery. This is an organization account; do not apply personal-account waiting periods as a current project blocker. | Preserve the accepted upload key and package. Test installed-app updates, complete Android runtime/device evidence and recruit representative beta testers. Review production requirements when public submission is planned. | Product owner: account/tester coordination; developer: artifacts/submission. Internal deployment verified. Schedule radio qualification separately. |
+| [RISK-03](#engine-telemetry-blocker) / High for future telemetry only | Engine manufacturer, installed engine/ECU, available sensors and compatible gateway | **DataHub Pro access is unconfirmed. January release unaffected.** Signals may be analog, proprietary or available only through an unconfirmed gateway. Missing public protocol documentation, unsupported measurements, no beta-compatible Bluetooth path, cost or procurement delays can prevent a real engine vertical slice within two weeks. | Identify engine make/model/year, existing instruments, connectors, protocols and required measurements. Verify vendor documentation and a feasible read-only Bluetooth gateway before claiming support. Keep simulation work paused while the gateway interface is unresolved. | Product owner: boat/engine details and access; developer: protocol/gateway feasibility. Agree on simulated scope and source before scheduling telemetry. |
 | RISK-04 / High | Victron BMV-712 hardware, firmware, owner setup and boat access | Simulator success may not match actual broadcasts, auxiliary starter voltage or installed shunt measurements. Key provisioning, configuration or unavailable boat access can delay qualification. | Validate the actual model/firmware and advertisement key; configure auxiliary voltage and battery parameters; compare house and starter readings with reference measurements. Keep simulator and live data visibly distinct. Physical qualification remains a release prerequisite, with dates assigned once access is known. | Product owner: hardware/access; developer: interoperability. Access plan Oct 23; physical session target assigned at Oct 30 review; evidence required before beta acceptance. |
-| RISK-05 / High | iOS/Android native Bluetooth/location APIs, device permissions and mobile build tooling | Rust bridge/packaging or OS permission/lifecycle restrictions may prevent reliable reception, recording or background behavior despite passing desktop tests. Build service availability or required native tooling may delay installs. | Choose the build/install workflow in Electrical; demonstrate BLE-to-UI on the physical iPhone early and validate Android separately. Test denied permissions, stale data, reconnect and restart. Explicitly limit unsupported background behavior rather than assume parity. | Developer. Native packaging gate Oct 23; end-to-end Electrical Oct 30; location/lifecycle Nov 27. |
-| RISK-06 / High | Apple, Google and Facebook identity providers; developer consoles and any selected authentication service | Provider setup, callback/signing configuration, external approval requirements or an unresolved session/access design can prevent complete authentication in its window. | Establish provider accounts/configuration ahead of slice 5; settle local-record ownership/access before implementation. Verify each intended provider independently and record incomplete coverage. Keep boat data local; do not imply account switching or cloud synchronization is solved by sign-in. | Product owner: provider access; developer: identity/access implementation. Setup checkpoint Nov 27; verified coverage/access review Dec 11. |
-| RISK-07 / Medium | Map provider/SDK, location source, map data availability and attribution terms | Rendering, licensing/cost, offline map availability or poor position data can delay the route demo or make saved routes unusable offline. | Select the map/source approach before Route begins; confirm attribution and offline behavior. Persist recorded positions locally and expose gaps. Use a documented local track view if map access is unavailable; never invent geometry. | Developer, with product owner approving costs. Selection checkpoint Nov 13; route acceptance Nov 27. |
-| RISK-08 / Medium | Facebook/Instagram platform handoff and mobile share facilities | Target apps, supported formats or platform restrictions may prevent direct story handoff. A completed handoff does not establish that a story was published. | Verify platform handoff on target devices; retain previewed local image export as fallback. Report cancellation/failure accurately and require explicit user sharing. | Developer. Handoff feasibility Dec 11; reconfirm platform behaviour Jan 4; story acceptance Jan 15. |
-| RISK-09 / Medium | External beta testers, physical devices, vendor support and holiday availability | Lack of representative devices/testers or reduced December availability can leave defects undetected and consume review/rework time. | Recruit testers early, schedule boat/device sessions and confirm December availability. Keep platform/hardware evidence explicit; revise dates or scope if prerequisites are missing. | Product owner: coordination; developer: test evidence. Device/boat availability Oct 23; holiday capacity review Dec 11; beta-readiness review Jan 29. |
+| RISK-05 / High | iOS/Android native Bluetooth/location APIs, device permissions and mobile build tooling | Rust bridge/packaging or OS permission/lifecycle restrictions may prevent reliable reception, recording or background behavior despite passing desktop tests. Build service availability or required native tooling may delay installs. | Choose the build/install workflow in Electrical; demonstrate BLE-to-UI on the physical iPhone early and validate Android separately. Test denied permissions, stale data, reconnect and restart. Explicitly limit unsupported background behavior rather than assume parity. | Developer. Review location handling Jan 15, 2027. Bluetooth lifecycle testing remains open. |
+| RISK-06 / High | Apple, Google and Facebook identity providers; developer consoles and any selected authentication service | Provider setup, callback/signing configuration, external approval requirements or an unresolved session/access design can prevent complete authentication in its window. | Establish provider accounts/configuration before sign-in work begins; settle local-record ownership/access before implementation. Verify each intended provider independently and record incomplete coverage. Keep boat data local; do not imply account switching or cloud synchronization is solved by sign-in. | Product owner: provider access; developer: identity/access implementation. Review provider coverage and access Dec 31, 2026. |
+| RISK-07 / Medium | Map provider/SDK, location source, map data availability and attribution terms | Rendering, licensing/cost, offline map availability or poor position data can delay the route demo or make saved routes unusable offline. | Select the map/source approach before Route begins; confirm attribution and offline behavior. Persist recorded positions locally and expose gaps. Use a documented local track view if map access is unavailable; never invent geometry. | Developer, with product owner approving costs. Select the location and map approach at kickoff. Review Jan 15, 2027. |
+| RISK-08 / Medium | Facebook/Instagram platform handoff and mobile share facilities | Target apps, supported formats or platform restrictions may prevent direct story handoff. A completed handoff does not establish that a story was published. | Verify platform handoff on target devices; retain previewed local image export as fallback. Report cancellation/failure accurately and require explicit user sharing. | Developer. Review platform sharing and local export Jan 29, 2027. |
+| RISK-09 / Medium | External beta testers, physical devices, vendor support and holiday availability | Lack of representative devices/testers or reduced December availability can leave defects undetected and consume review/rework time. | Recruit testers early, schedule boat/device sessions and confirm December availability. Keep platform/hardware evidence explicit; revise dates or scope if prerequisites are missing. | Product owner: coordination; developer: test evidence. Confirm access before booking hardware tests. Beta readiness remains unscheduled. |
 
 Apple/Google processing and review references are in slice 2 above. Other entries describe project uncertainties to
 validate, not claims that a particular vendor restriction or compatibility problem
@@ -653,8 +666,16 @@ no maintenance runtime/schema change is made by the research.
 
 ### RES-01 — Explore PredictWind DataHub Pro benefits for aiNavLog
 
-**Added:** October 28, 2026. **Status:** proposed research; not an implementation
-commitment or a dependency of the current Electrical slice.
+**December 18, 2026 — blocked for engine telemetry.** PredictWind lists
+[engine readings in tracking](https://help.predictwind.com/en/articles/13035161-gps-tracking-overview).
+Its [local conversion list](https://help.predictwind.com/en/articles/12824247-datahub-pro-list-of-nmea2000-data-broadcast-as-nmea0183-over-wi-fi-and-a-lan-connection)
+omits PGNs 127488 and 127489. Third-party access remains unconfirmed.
+
+Before resuming either simulation, obtain a documented or demonstrated local
+interface that exposes engine RPM and dynamic readings such as oil pressure,
+including the transport and message format. Check compatibility with the
+Bluetooth-only plan. The [offline simulator](../simulation/engine/README.md)
+uses in-memory data and cannot verify this connection.
 
 Explore whether [PredictWind DataHub Pro](https://www.predictwind.com/datahub/pro)
 can act as an additional onboard data source or connectivity gateway for aiNavLog.

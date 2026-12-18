@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>aiNavLog • Engine telemetry simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f6;color:#17354a;font:16px/1.45 system-ui,sans-serif}main,header>div{max-width:1120px;margin:auto;padding:22px}header{background:#102e45;color:white}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header b{color:#75ead2}h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:21px}h3{margin:0 0 12px;font-size:16px}small,.hint{color:#506879;font-size:14px}header small{color:#bed4e4}button,select{font:inherit;font-weight:600;border:1px solid #b6cad3;border-radius:9px;color:#174768;background:white;padding:10px 14px;cursor:pointer;min-height:44px}button[aria-pressed=true],button.primary{background:#096c61;border-color:#096c61;color:white}button:hover,select:hover{outline:2px solid #49b9ad}section{margin-top:22px}article,.bar{background:white;border:1px solid #d2e0e6;border-radius:14px;padding:18px;min-width:0}.bar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}.tag{font-size:13px;font-weight:700;background:#ddf6ef;color:#085e55;border-radius:6px;padding:5px 9px}.warn{background:#fff0d7;color:#854600}label{display:block;font-weight:600;font-size:15px}input{width:100%;accent-color:#087569;height:24px;margin:6px 0 0}output{font-variant-numeric:tabular-nums;color:#08665d;font-weight:700}code,pre{font:14px/1.6 monospace;overflow-wrap:anywhere;white-space:pre-wrap;display:block;background:#122f43;color:#9befdf;padding:10px;border-radius:8px;margin:6px 0 12px}hr{border:0;border-top:1px solid #dce6eb;margin:14px 0}#readings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.tile{background:#f1f7f9;border-radius:10px;padding:12px}.tile strong{font-size:23px;display:block;font-variant-numeric:tabular-nums}summary{cursor:pointer;color:#155f84;font-weight:600}details{margin-top:12px}footer{padding:20px 0;color:#53697a;font-size:14px}#clock{font:16px monospace}select{max-width:100%}.num{color:#087569;margin-right:10px}#senders>div{margin-bottom:9px}#senders label{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#status{margin-left:auto}a{color:#106581}
+@media(max-width:780px){.grid{grid-template-columns:1fr}main,header>div{padding:14px}article,.bar{padding:13px}.tile strong{font-size:19px}#status{margin:0}button{padding:9px 11px}}
+</style>
+<header><div><div><b>aiNavLog　 /　 SIMULATION</b><h1>Perkins 4.108 telemetry</h1><small>Offline • Synthetic readings • No boat connection</small></div>
+<div class="row"><span id="clock"></span><button id="pause">Pause</button><button id="reset">Reset</button></div></div></header>
+<main>
+<div class="bar" id="presets"><b>Engine</b>
+<button>Stopped</button><button>Idle</button><button>Cruise</button><button>Low oil pressure</button><button>Overheating</button>
+<span class="tag" id="status"></span></div>
+<section>
+<div class="row"><h2><span class="num">01</span>Senders → Actisense EMU-1 → NMEA 2000</h2><span class="tag" id="bus"></span></div>
+<div class="grid">
+<article><h3>Simulated instrument signals</h3><div id="senders"></div>
+<label for="fault">Signal fault</label>
+<select id="fault"><option value="">All signals connected</option><option value="oil">Oil pressure sender disconnected</option><option value="temp">Temperature sender disconnected</option><option value="rpm">Tachometer disconnected</option><option value="bus">NMEA 2000 link lost</option></select>
+<hr><p class="hint" id="input"></p></article>
+<article><div class="row"><b>Engine 0 • Network monitor</b><span class="tag" id="count"></span></div><hr>
+<b>PGN 127488</b> · Engine speed <small>10 Hz</small><code id="speed"></code>
+<b>PGN 127489</b> · Engine parameters <small>2 Hz</small><code id="dynamic"></code>
+<p class="hint">The hour counter advances when the simulated tachometer detects rotation. Missing signals are marked unavailable.</p>
+<details><summary>Inspect latest CAN frames</summary><pre id="frames"></pre><small>29-bit identifier followed by eight data bytes. Simulated source address 35.</small></details>
+</article></div>
+</section>
+<section><div class="row"><h2><span class="num">02</span>PredictWind DataHub Pro</h2>
+<label for="source">Input <select id="source"><option value="linked">From simulation 01</option><option value="sample">Independent test data</option><option value="off">Disconnected</option></select></label></div>
+<div class="grid">
+<article><div class="row"><b>Tracking preview</b><span id="hub" class="tag"></span></div><hr>
+<div id="readings"></div><p class="hint">Simulated view of engine fields listed for PredictWind tracking. Engine temperature stays in the network monitor. No cloud uploads.</p></article>
+<article><h3>Local Wi-Fi feed • NMEA 0183</h3>
+<p class="hint">GPS test source • PGN 129025 → GLL</p><code id="gps"></code>
+<p><span class="tag warn">Engine export unconfirmed</span></p>
+<p style="margin-top:12px">The published conversion list omits both engine PGNs. This simulation sends no engine values through the local feed.</p>
+<details><summary>What could aiNavLog receive?</summary><p class="hint">The example GPS sentence is generated in memory. The real app would need a network adapter to read it. The documented Wi-Fi feed does not establish Bluetooth access.</p></details>
+</article></div></section>
+<section class="bar"><button class="primary" id="save">Export session JSON</button><span class="hint">Last 60 simulated seconds • Includes both simulations</span></section>
+<footer>Illustrative sender curves and scenarios only. Do not use these values as engine limits, wiring instructions or calibration data. No physical CAN, radio or network traffic.<br>
+References · <a href="https://actisense.com/news/the-basics-of-your-emu-1-engine-monitoring-unit/">Actisense</a> · <a href="https://help.predictwind.com/en/articles/13035161-gps-tracking-overview">PredictWind tracking</a> · <a href="https://help.predictwind.com/en/articles/12824247-datahub-pro-list-of-nmea2000-data-broadcast-as-nmea0183-over-wi-fi-and-a-lan-connection">Local conversions</a> · <a href="https://canboat.github.io/canboat/canboat.html">CANboat</a></footer>
+</main>
+<script id="controls">
+'use strict';
+const $=id=>document.getElementById(id);
+const fields=[
+  ['rpm','Tachometer','rpm',0,3600,10],
+  ['oil','Oil pressure','kPa',0,600,5],
+  ['temp','Coolant temperature','°C',0,130,1],
+  ['oilTemp','Oil temperature','°C',0,150,1]
+];
+const presets=[[0,0,24,24],[750,180,56,53],[2100,340,82,91],[1800,30,84,94],[2200,320,108,113]];
+const buttons=[...$('presets').querySelectorAll('button')];
+let tick,runningTicks,paused,selected,historyLog,rapid,dynamic,packetCount,sequence,linkLostAt;
+for(const [id,name,unit,min,max,step] of fields){
+  $('senders').insertAdjacentHTML('beforeend',`<div><label for="${id}">${name}<output id="${id}Out"></output></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}"></div>`);
+  $(id).oninput=()=>{selected=-1;sample(true)};
+}
+</script>
+<script id="engine-network">
+'use strict';
+// Synthetic linear senders, with six pulses per revolution on the tachometer.
+function signals(values,fault){
+  const [rpm,oil,temp,oilTemp]=values;
+  return {hz:fault==='rpm'?null:rpm/10,oilOhm:fault==='oil'?null:10+oil*.3,
+    tempOhm:fault==='temp'?null:240-temp*1.5,oilTempOhm:240-oilTemp*1.5};
+}
+function convert(s,hoursSeconds){
+  const fast=new Uint8Array(8).fill(255), slow=new Uint8Array(26).fill(255);
+  const a=new DataView(fast.buffer),b=new DataView(slow.buffer);
+  fast[0]=slow[0]=0; fast[5]=127;
+  if(s.hz!==null)a.setUint16(1,Math.round(s.hz*40),true);
+  if(s.oilOhm!==null)b.setUint16(1,Math.round((s.oilOhm-10)/.3*10),true);
+  b.setUint16(3,Math.round((240-s.oilTempOhm)/1.5*10+2731.5),true);
+  if(s.tempOhm!==null)b.setUint16(5,Math.round(((240-s.tempOhm)/1.5+273.15)*100),true);
+  b.setInt16(7,32767,true);b.setInt16(9,32767,true);
+  b.setUint32(11,Math.floor(hoursSeconds),true);
+  slow.fill(0,20,24);slow[24]=slow[25]=127;
+  return [fast,slow];
+}
+function frames(pgn,data,seq){
+  const id=((2<<26)|(pgn<<8)|35).toString(16).padStart(8,'0').toUpperCase();
+  if(data.length===8)return [{id,bytes:[...data]}];
+  const stream=[data.length,...data],result=[];
+  while(stream.length){
+    const bytes=[(seq<<5)|result.length,...stream.splice(0,7)];
+    while(bytes.length<8)bytes.push(255);
+    result.push({id,bytes});
+  }
+  return result;
+}
+function engineNetwork(raw,elapsed,seq){
+  const [a,b]=convert(raw,elapsed);
+  return {rapid:frames(127488,a),dynamic:frames(127489,b,seq)};
+}
+</script>
+<script id="datahub-pro">
+'use strict';
+// Independent fixture: 1450 rpm, 270 kPa, 85 C oil, 200 hours.
+const fixture=[
+  [0,168,22,255,255,127,255,255],
+  [0,26,0,140,10,254,13,199],
+  [1,136,255,127,255,127,128,252],
+  [2,10,0,255,255,255,255,255],
+  [3,0,0,0,0,127,127,255]
+].map((bytes,i)=>({id:i?'09F20123':'09F20023',bytes}));
+function decode(packets){
+  if(packets.length!==5 || packets.some((f,i)=>f.bytes.length!==8 ||
+      ((parseInt(f.id,16)>>>8)&0x3ffff)!==(i?127489:127488) ||
+      (i>0 && f.bytes[0]!==packets[1].bytes[0]+i-1)))return null;
+  if(packets[1].bytes[1]!==26||packets[0].bytes[0]!==packets[1].bytes[2])return null;
+  const fast=packets[0].bytes;
+  const stream=packets.slice(1).flatMap(f=>f.bytes.slice(1));
+  const slow=stream.slice(1,1+stream[0]);
+  const word=(bytes,i,scale,offset=0)=>{
+    const raw=bytes[i]+256*bytes[i+1];
+    return raw===65535?null:+(raw*scale-offset).toFixed(2);
+  };
+  return {rpm:word(fast,1,.25),oilKPa:word(slow,1,.1),oilC:word(slow,3,.1,273.15),
+    coolantC:word(slow,5,.01,273.15),hours:new DataView(Uint8Array.from(slow).buffer).getUint32(11,true)/3600};
+}
+function gll(t){
+  const utc=new Date(43200000+1000*t).toISOString().slice(11,19).replaceAll(':','');
+  const body='GPGLL,4916.4500,N,12311.1200,W,'+utc+',A,A';
+  const sum=[...body].reduce((n,c)=>n^c.charCodeAt(0),0);
+  return '$'+body+'*'+sum.toString(16).toUpperCase().padStart(2,'0');
+}
+function dataHub(source,packets,t){
+  const reading=source==='off'?null:decode(source==='sample'?fixture:packets);
+  const tracking=reading?{rpm:reading.rpm,oilKPa:reading.oilKPa,oilC:reading.oilC,hours:reading.hours}:null;
+  return {source,tracking,local0183:source==='off'?null:gll(Math.floor(t))};
+}
+</script>
+<script id="dashboard">
+'use strict';
+const display=(n,unit,digits=0)=>n==null?'Unavailable':n.toFixed(digits)+' '+unit;
+function tag(id,text,warn=false){
+  $(id).textContent=text;$(id).className=warn?'tag warn':'tag';
+}
+function sample(force=false,send=true){
+  const values=fields.map(([id])=>Number($(id).value));
+  const fault=$('fault').value;
+  const raw=signals(values,fault);
+  const lost=fault==='bus';
+  if(!lost)linkLostAt=null;
+  else if(linkLostAt===null)linkLostAt=tick;
+  if(!lost&&send){
+    const messages=engineNetwork(raw,Math.floor(runningTicks/10),sequence%8);
+    rapid=messages.rapid;packetCount++;
+    if(force||tick%5===0){dynamic=messages.dynamic;sequence++;packetCount+=4}
+  }
+  const packets=lost?[]:[...rapid,...dynamic];
+  const net=lost?null:decode(packets);
+  const hub=dataHub($('source').value,packets,tick/10);
+  const state=selected<0?'Custom':buttons[selected].textContent;
+  const entry={timeSeconds:tick/10,state,fault,raw,packets,net,hub};
+  if(historyLog.at(-1)?.timeSeconds===entry.timeSeconds)historyLog.pop();
+  historyLog.push(entry);
+  if(historyLog.length>600)historyLog.shift();
+  if(!force&&tick%5)return;
+  fields.forEach(([id,name,unit],i)=>$(id+'Out').textContent=display(values[i],unit));
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(selected===i)));
+  $('clock').textContent=(tick/10).toFixed(1)+' s';
+  $('pause').textContent=paused?'Resume':'Pause';
+  tag('status',paused?'Paused':state,selected>=3);
+  tag('bus',lost?'Link lost · '+((tick-linkLostAt)/10).toFixed(1)+' s':fault?'Sender missing':'Connected',!!fault);
+  tag('count',packetCount+' frames');
+  $('input').textContent='EMU-1 inputs • '+[display(raw.hz,'Hz'),display(raw.oilOhm,'Ω oil',1),display(raw.tempOhm,'Ω coolant',1),display(raw.oilTempOhm,'Ω oil temp',1)].join(' · ');
+  $('speed').textContent=net?display(net.rpm,'rpm'):'No data';
+  $('dynamic').textContent=net?['Oil pressure  '+display(net.oilKPa,'kPa'),'Coolant       '+display(net.coolantC,'°C',1),'Oil temp      '+display(net.oilC,'°C',1),'Engine hours  '+display(net.hours,'h',4)].join('\n'):'No data';
+  $('frames').textContent=packets.map(f=>f.id+'  '+f.bytes.map(n=>n.toString(16).toUpperCase().padStart(2,'0')).join(' ')).join('\n')||'No frames';
+  tag('hub',hub.tracking?(hub.source==='sample'?'Independent':'Linked'):'No engine data',!hub.tracking);
+  $('readings').replaceChildren();
+  for(const [name,key,unit,digits] of [['Engine speed','rpm','rpm',0],['Engine hours','hours','h',4],['Oil pressure','oilKPa','kPa',0],['Oil temperature','oilC','°C',1]]){
+    const tile=document.createElement('div');tile.className='tile';
+    tile.innerHTML='<small>'+name+'</small><strong>'+display(hub.tracking?.[key],unit,digits)+'</strong>';
+    $('readings').append(tile);
+  }
+  $('gps').textContent=hub.local0183||'Disconnected';
+}
+function preset(i){
+  selected=i;
+  fields.forEach(([id],j)=>$(id).value=presets[i][j]);
+  sample(true);
+}
+function reset(){
+  tick=packetCount=sequence=0;runningTicks=1250*36000;paused=false;historyLog=[];linkLostAt=null;
+  $('fault').value='';$('source').value='linked';preset(2);
+}
+function advance(){
+  if(paused)return;
+  tick++;
+  if(+$('rpm').value>0&&$('fault').value!=='rpm')runningTicks++;
+  sample();
+}
+buttons.forEach((button,i)=>button.onclick=()=>preset(i));
+$('fault').onchange=()=>sample(true);
+$('source').onchange=()=>sample(true,false);
+$('reset').onclick=reset;
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause';tag('status',paused?'Paused':'Running')};
+$('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.download='aiNavLog-simulated-engine.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({simulated:true,samples:historyLog})],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+reset();setInterval(advance,100);
+</script>
+</html>

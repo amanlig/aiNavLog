@@ -25,6 +25,26 @@ pub fn execute(path: &Path, request: &str) -> String {
         if op.starts_with("diagram_") {
             return execute_diagram(path, &value);
         }
+        if op == "edit_engine_equipment" {
+            if object
+                .keys()
+                .any(|key| !matches!(key.as_str(), "op" | "original" | "equipment"))
+            {
+                return Err("Unexpected maintenance field".into());
+            }
+            let parse = |key: &str| -> Result<Equipment, String> {
+                let item: Equipment =
+                    serde_json::from_value(value[key].clone()).map_err(|_| "Invalid equipment")?;
+                item.validate().map_err(|e| e.to_string())?;
+                Ok(item)
+            };
+            let original = parse("original")?;
+            let updated = parse("equipment")?;
+            ObservationStore::open(path)
+                .and_then(|store| store.edit_engine_equipment(&original, &updated))
+                .map_err(|e| e.to_string())?;
+            return Ok(json!({"ok":true}));
+        }
         if object.keys().any(|k| {
             k != "op"
                 && k != if op == "equipment" {

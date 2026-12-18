@@ -28,7 +28,7 @@ version = "0.1.0"
 
 [[package]]
 name = "ainavlog-desktop"
-version = "0.1.8"
+version = "0.1.16"
 dependencies = [
  "ainavlog-local-storage",
  "ainavlog-native-bridge",

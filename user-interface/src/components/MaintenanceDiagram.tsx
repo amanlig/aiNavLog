@@ -1,3 +1,4 @@
+import {MaintenanceDate} from './MaintenanceDate';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -213,8 +214,8 @@ export function MaintenanceDiagram({system,data,onSaved}:{system:DiagramSystem;d
           </>}
           {button(showTypes?'Hide common types':'Choose common type',()=>{setShowTypes(!showTypes);setSearch('');})}
           {input('Make',item.make??'',value=>patch(item.key,{make:value}))}
-          {input('Date manufactured (YYYY-MM-DD)',item.manufacturedDate??'',value=>patch(item.key,{manufacturedDate:value}),10)}
-          {input('Date installed (YYYY-MM-DD)',item.installedDate??'',value=>patch(item.key,{installedDate:value}),10)}
+          <MaintenanceDate label="Date manufactured" value={item.manufacturedDate} disabled={busy} onChange={value=>patch(item.key,{manufacturedDate:value})}/>
+          <MaintenanceDate label="Date installed" value={item.installedDate} disabled={busy} onChange={value=>patch(item.key,{installedDate:value})}/>
           {input('Model',item.model,value=>patch(item.key,{model:value}))}
           {input('Serial number',item.serialNumber,value=>patch(item.key,{serialNumber:value}))}
           <Text style={{color:c.muted}}>Leave model and serial number blank if unknown. A component type does not identify a particular piece of equipment.</Text>

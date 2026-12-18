@@ -1,15 +1,75 @@
-# Engine maintenance — multiple 2D views
+# Engine maintenance diagrams
 
-Implemented in source November 24, 2026. Windows test delivery is
-`aiNavLog-Setup-0.1.4.exe`; see [Windows delivery](windows-delivery.md).
-A new native mobile build and physical acceptance remain pending; no mobile cloud
-build or submission was requested by this change.
+## Import a 3D engine
 
-## User flow
+Open **Engine → Maintenance Logs → Import 3D model**. Choose a static GLB 2.0
+or binary STL file, up to 32 MiB and 250,000 triangles. The model is centered
+and scaled to fit. Drag with one finger or the mouse in **Free** mode, or select
+**X**, **Y** or **Z** to rotate around just that screen axis. **Reset** restores
+orientation, zoom and position to their starting values and clears the selection.
 
-Home → Engine → Maintenance Logs reuses the same maintenance service and diagram
-interaction as Electrical. The engine is a 3D object represented by multiple 2D
-images, rather than a reconstructed or rendered 3D model.
+| Action | Mouse | Touch |
+| --- | --- | --- |
+| Rotate | Left drag | One-finger drag |
+| Zoom | Wheel or middle drag | Pinch |
+| Pan | Right drag or Shift + left drag | Two-finger drag |
+| See latest Engine service | Hover | Tap |
+| Open details | Click | Tap |
+| Edit equipment | Click, then Edit equipment details | Hold for about half a second |
+
+Use **Labels** to toggle the names. Labels sit outside the engine, on the
+sides of wide views or above and below narrow views. Dotted lines point to
+visible part surfaces and follow rotation, zoom and pan. Hovering highlights
+the corresponding label and line. The viewer limits labels to fit the space. Rotate or
+zoom to expose other parts, or select geometry directly with the labels off.
+
+For individual components, export a self-contained GLB with named nodes and
+uncompressed triangle meshes. The viewer uses geometry and base colors.
+Textures, animations, external resources and required glTF extensions are
+unsupported. Binary STL represents the whole engine as one part.
+
+A single matching equipment name or category provides a suggested record.
+In **Edit equipment details**, select an existing record or **New equipment**,
+review the fields and choose **Save changes** to link the named part to that
+equipment ID. **View service history** opens the Engine log for that item.
+Equipment metadata is shared when the same record belongs to Electrical too.
+Use distinct node names for separately maintained components. Matching names
+within a model are grouped. A binary STL has just one group.
+
+**Replace 3D model** changes the one local model after validation and
+starts a new set of part links. Previously linked equipment and service records
+stay in SQLite. The model and links are stored separately from that database. The original
+file stays on disk. Desktop uses IndexedDB in the app browser profile. Native
+uses the app documents directory with an AsyncStorage reference. Keep a copy
+of the source model because the SQLite backup excludes it. Rebuilding native
+apps is required to include Expo GL and Document Picker.
+
+## Perkins 4.108(M) prototype
+
+[Import the sample GLB](models/Perkins-4.108M-prototype.glb) to inspect 25 named
+groups. Try the oil filter, starter and heat exchanger first, then rotate to the
+alternator and fuel filter. This model has 45,100 triangles. Selecting a group
+does not write service records. The [backlog](backlog.md#3d-engine-maintenance-and-model-creation)
+tracks manual anchor placement and remapping across models.
+
+![Visible parts with labels enabled](images/perkins-4108m-labels.png)
+
+[Phone layout](images/perkins-4108m-labels-phone.png)
+
+![Perkins prototype in the Engine Maintenance viewer](images/perkins-4108m-prototype.png)
+
+The [marine brochure photograph](https://www.fujiyachts.net/manuals/Perkins%204.108%20brochure%20pt%201.html)
+and [typical dimensions and belt layout](https://www.fujiyachts.net/manuals/Perkins%204.108%20brochure%20pt%202.html)
+guided this original exterior approximation. Accessory placement, gearbox,
+colors and proportions are illustrative. Do not use it for installation or servicing
+decisions. Regenerate from the repository root with
+`python3 scripts/perkins_4108.py` using NumPy and SciPy.
+
+## Existing 2D diagrams
+
+Engine Maintenance opens the 3D viewer. To record work, select a linked part,
+then **View service history → Record completed work**. The earlier image workflow
+and saved equipment links remain available at `/mech/maintenance?view=2d`.
 
 1. Select **Add diagram** (or **Add/update diagram** for further images) and upload a JPEG or PNG (up to 6 MB, dimensions up
    to 20,000 pixels). Label it Upper view, Port side view, Starboard side view or

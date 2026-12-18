@@ -14,6 +14,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  await page.goto('http://127.0.0.1:49380/mech/maintenance');
  await page.getByRole('heading',{name:'Engine Maintenance',exact:true}).waitFor();
  assert.equal(await page.getByText('Desktop embedded UI service test',{exact:true}).count(),0);
+ await page.goto('http://127.0.0.1:49380/mech/service-history?equipmentId=alternator');
  if(process.argv[2]==='record'){
   await page.getByRole('button',{name:'Record completed work',exact:true}).click();
   await page.getByRole('button',{name:'Alternator',exact:true}).click();

@@ -216,6 +216,40 @@ impl ObservationStore {
         }
         tx.commit().map_err(storage)
     }
+    /// Compare the original equipment details before writing. Keep the identity,
+    /// system memberships and history intact, including on a retried save.
+    pub fn edit_engine_equipment(
+        &self,
+        original: &Equipment,
+        updated: &Equipment,
+    ) -> AppResult<()> {
+        updated.validate()?;
+        if original.id != updated.id
+            || original.name != updated.name
+            || original.system != updated.system
+            || !matches!(updated.system.as_str(), "engine" | "both")
+        {
+            return Err(storage("Cannot change equipment identity"));
+        }
+        let tx = self.connection.unchecked_transaction().map_err(storage)?;
+        let saved = self
+            .maintenance_snapshot()?
+            .equipment
+            .into_iter()
+            .find(|item| item.id == original.id)
+            .ok_or_else(|| storage("Unknown engine equipment"))?;
+        if saved != *original && saved != *updated {
+            return Err(storage("Equipment changed. Refresh records and try again."));
+        }
+        tx.execute(
+            "INSERT INTO maintenance_equipment_details(equipment_id,category,model,serial_number,make,manufactured_date,installed_date)
+             VALUES(?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(equipment_id) DO UPDATE SET
+             category=excluded.category,model=excluded.model,serial_number=excluded.serial_number,
+             make=excluded.make,manufactured_date=excluded.manufactured_date,installed_date=excluded.installed_date",
+            params![updated.id,updated.category,updated.model,updated.serial_number,updated.make,updated.manufactured_date,updated.installed_date],
+        ).map_err(storage)?;
+        tx.commit().map_err(storage)
+    }
     pub fn save_service(&self, entry: &ServiceEntry) -> AppResult<()> {
         entry.validate()?;
         if let Some(system) = &entry.system {

@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import {MaintenanceDate} from './MaintenanceDate';
+import { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from './AppHeader';
+import { EngineDiagram } from './EngineDiagram';
 import { MaintenanceDiagram } from './MaintenanceDiagram';
 import { usePreferences } from '../preferences/Preferences';
 import { addEquipment, readMaintenance, saveService } from '../maintenance/client';
@@ -11,8 +13,9 @@ import { costMinor, inSystem, recordSystem, localDate, newId, optionalNumber, va
 const kinds = ['Service','Inspection','Repair','Replacement'] as const;
 type Form = {id:string;equipmentId:string;date:string;kind:Entry['kind'];description:string;provider:string;hours:string;parts:string;cost:string;currency:string;reference:string;notes:string;nextDate:string;nextHours:string};
 const blank = ():Form => ({id:newId(),equipmentId:'',date:localDate(),kind:'Service',description:'',provider:'',hours:'',parts:'',cost:'',currency:'CAD',reference:'',notes:'',nextDate:'',nextHours:''});
-export function MaintenanceRecords({ system, initialEquipmentId = '', historyOnly = false }: {system:'engine'|'electrical';initialEquipmentId?:string;historyOnly?:boolean}) {
+export function MaintenanceRecords({ system, initialEquipmentId = '', historyOnly = false, legacyImages = false }: {system:'engine'|'electrical';initialEquipmentId?:string;historyOnly?:boolean;legacyImages?:boolean}) {
   const {colors:c}=usePreferences();
+  const scroll=useRef<ScrollView>(null);
   const [data,setData]=useState<Snapshot>({equipment:[],entries:[]});
   const [showLegacy,setShowLegacy]=useState(false);
   const [form,setForm]=useState<Form>(blank);
@@ -21,6 +24,9 @@ export function MaintenanceRecords({ system, initialEquipmentId = '', historyOnl
   const [loaded,setLoaded]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
+  useEffect(()=>{
+    if (notice) scroll.current?.scrollTo({y:0,animated:false});
+  },[notice]);
   const [equipmentName,setEquipmentName]=useState('');
   const [equipmentId,setEquipmentId]=useState(newId);
   const [adding,setAdding]=useState(false);
@@ -34,6 +40,12 @@ export function MaintenanceRecords({ system, initialEquipmentId = '', historyOnl
   const legacyEntries=matchingEntries.filter(e=>scopeOf(e)==='legacy');
   const entries=[...currentEntries,...(showLegacy?legacyEntries:[])];
   const patch=(key:keyof Form,value:string)=>setForm(old=>({...old,[key]:value}));
+  function startRecord() {
+    if (editing) return;
+    const current=visibleEquipment.find(item=>item.id===equipmentFilter);
+    setForm({...blank(),equipmentId:current?.id??''});
+    setNotice('');setError('');setEditing(true);
+  }
   async function save() {
     setError('');setNotice('');
     try {
@@ -42,7 +54,7 @@ export function MaintenanceRecords({ system, initialEquipmentId = '', historyOnl
       const {cost: _cost,...payload}=entry as Entry & {cost?:string};
       validate(payload);setBusy(true);
       await saveService(payload);
-      setEditing(false);setForm(blank());setEquipmentFilter(historyOnly?initialEquipmentId:'');
+      setEditing(false);setAdding(false);setForm(blank());setEquipmentFilter(form.equipmentId);
       setNotice('Service record saved on this device.');
       try {setData(await readMaintenance());} catch {setError('Record saved, but history could not refresh. Tap Refresh records.');}
     } catch(e) {setError(e instanceof Error?e.message:'Could not save. Your entry is still here.');}
@@ -56,13 +68,15 @@ export function MaintenanceRecords({ system, initialEquipmentId = '', historyOnl
   }
   function button(label:string,onPress:()=>void,selected=false) {return <Pressable key={label} accessibilityRole="button" accessibilityState={{selected,disabled:busy}} disabled={busy} onPress={onPress} style={[s.button,{borderColor:selected?c.accent:c.line,backgroundColor:selected?c.soft:c.panel,opacity:busy?.5:1}]}><Text style={{color:c.accent,fontWeight:'600'}}>{label}</Text></Pressable>;}
   function field(label:string,key:keyof Form,options:{multiline?:boolean;numeric?:boolean;max?:number}={}) {return <View style={s.field}><Text style={[s.label,{color:c.ink}]}>{label}</Text><TextInput accessibilityLabel={label} editable={!busy} value={form[key]} onChangeText={text=>patch(key,text)} multiline={options.multiline} keyboardType={options.numeric?'decimal-pad':'default'} autoCapitalize={key==='currency'?'characters':'sentences'} maxLength={options.max??200} placeholderTextColor={c.muted} style={[s.input,{color:c.ink,borderColor:c.line,backgroundColor:c.background},options.multiline&&s.multiline]} /></View>;}
-  return <SafeAreaView edges={['top','bottom']} style={s.safe}><StatusBar style="light"/><AppHeader/><ScrollView keyboardShouldPersistTaps="handled" style={{backgroundColor:c.background}} contentContainerStyle={s.page}>
+  return <SafeAreaView edges={['top','bottom']} style={s.safe}><StatusBar style="light"/><AppHeader/><ScrollView ref={scroll} keyboardShouldPersistTaps="handled" style={{backgroundColor:c.background}} contentContainerStyle={s.page}>
     <Text accessibilityRole="header" style={[s.title,{color:c.ink}]}>{historyOnly?'Equipment Service History':system==='electrical'?'Electrical Maintenance':'Engine Maintenance'}</Text>
     <Text style={[s.description,{color:c.muted}]}>Completed work for your {system==='electrical'?'electrical system':'engine equipment'}.</Text>
-    {error!==''&&<Text accessibilityRole="alert" style={{color:c.amber,lineHeight:22}}>{error}</Text>}
+    {!editing&&error!==''&&<Text accessibilityRole="alert" style={{color:c.amber,lineHeight:22}}>{error}</Text>}
     {notice!==''&&<Text accessibilityLiveRegion="polite" style={{color:c.accent}}>{notice}</Text>}
-    {!historyOnly&&loaded&&<MaintenanceDiagram key={system} system={system} data={data} onSaved={async()=>{setData(await readMaintenance());}}/>}
-    {historyOnly&&<View style={s.row}>{loaded&&button('Record completed work',()=>{setEditing(true);setNotice('');})}{button('Refresh records',refresh)}</View>}
+    {!historyOnly&&loaded&&(system==='engine'&&!legacyImages
+      ? <EngineDiagram equipment={visibleEquipment} entries={data.entries} onSaved={async()=>setData(await readMaintenance())}/>
+      : <MaintenanceDiagram key={system} system={system} data={data} onSaved={async()=>{setData(await readMaintenance());}}/>)}
+    {historyOnly&&<View style={s.row}>{loaded&&button('Record completed work',startRecord)}{button('Refresh records',refresh)}</View>}
     {editing&&<View style={[s.panel,{borderColor:c.line,backgroundColor:c.panel}]}>
       <Text accessibilityRole="header" style={[s.heading,{color:c.ink}]}>Record completed work</Text>
       <Text style={[s.label,{color:c.ink}]}>Equipment *</Text>
@@ -71,7 +85,7 @@ export function MaintenanceRecords({ system, initialEquipmentId = '', historyOnl
         <Text style={[s.label,{color:c.ink}]}>Equipment name</Text><TextInput accessibilityLabel="Equipment name" value={equipmentName} onChangeText={setEquipmentName} editable={!busy} maxLength={120} style={[s.input,{borderColor:c.line,color:c.ink}]}/>
         {button('Save equipment',createEquipment)}
       </View>}
-      {field('Work date * (YYYY-MM-DD)','date',{max:10})}
+      <MaintenanceDate label="Work date" required disabled={busy} value={form.date} onChange={value=>patch('date',value)}/>
       <Text style={[s.label,{color:c.ink}]}>Work type</Text><View style={s.row}>{kinds.map(kind=>button(kind,()=>patch('kind',kind),form.kind===kind))}</View>
       {field('Work performed *','description',{multiline:true,max:2000})}
       {field('Performed by / service provider','provider')}
@@ -81,7 +95,8 @@ export function MaintenanceRecords({ system, initialEquipmentId = '', historyOnl
       {field('Invoice / survey reference','reference')}
       {field('Notes / findings','notes',{multiline:true,max:4000})}
       <Text style={[s.heading,{color:c.ink}]}>Next service (optional)</Text><Text style={{color:c.muted}}>If both are entered, service is due when either threshold is reached. These are your recorded thresholds; no reminder is scheduled.</Text>
-      {field('Next service date (YYYY-MM-DD)','nextDate',{max:10})}{field('Next service at equipment hours','nextHours',{numeric:true,max:20})}
+      <MaintenanceDate label="Next service date" disabled={busy} value={form.nextDate} onChange={value=>patch('nextDate',value)}/>{field('Next service at equipment hours','nextHours',{numeric:true,max:20})}
+      {!!error&&<Text accessibilityRole="alert" style={{color:c.amber,lineHeight:22}}>{error}</Text>}
       <View style={s.row}>{button(busy?'Saving…':'Save service record',save)}{button('Cancel',()=>{setEditing(false);setAdding(false);setForm(blank());setError('');})}</View>
     </View>}
     <Text accessibilityRole="header" style={[s.heading,{color:c.ink}]}>Service history</Text>

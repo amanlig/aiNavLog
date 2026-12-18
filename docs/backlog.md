@@ -2,6 +2,32 @@
 
 Deferred ideas and investigations to revisit as aiNavLog develops. These entries are not committed delivery plans. Explicit scope decisions are noted per entry.
 
+## 3D engine maintenance and model creation
+
+- [ ] **Turn engine references and owner photographs into a reusable, labelled 3D maintenance model.**
+- **Prototype started December 15, 2026.** The [Perkins 4.108(M) sample](models/Perkins-4.108M-prototype.glb)
+  has 25 selectable groups. The [viewer](engine-maintenance-diagrams.md) imports
+  named meshes and supports mouse and touch rotation. Electrical stays 2D.
+- [ ] Validate the sample against photographs of the installed engine, including
+  marinization, gearbox, accessories and side-specific locations. Document a repeatable
+  process for creating and importing models of other engines.
+- [x] Link a named model group to an existing or new equipment ID.
+- [ ] Support manual placement, separate instances of identical parts and multiple anchors
+  on a single mesh. Preserve links and service history after restart and allow
+  remapping on model replacement. Name matches alone must never merge records.
+- [x] Keep labels attached during X, Y, Z and free rotation, upright and readable.
+  Hide occluded labels and resolve overlap. Select a part via its label or geometry.
+- [x] Match Electrical interactions on both surfaces. Hover shows latest service,
+  click or tap opens details, hold edits, and drag rotates without opening an editor.
+  Save stays in the editor header.
+- [x] Owner verified 3D import and equipment editing on iPhone. The
+  [December 18 maintenance update](status/status-2026-12-18.md) was verified on
+  Windows 0.1.16 and iOS and Android 1.0.0 build 16.
+- [ ] Check the 3D editor at multiple Windows display scales and document
+  Android model-specific touch tests.
+- [ ] Check offline model backup and restore alongside equipment links and test
+  Windows, Android and iOS with the actual engine model.
+
 ## Electrical schematic editor and AI assistance
 
 - [ ] **Create, view and edit an electrical schematic linked to equipment maintenance.**
