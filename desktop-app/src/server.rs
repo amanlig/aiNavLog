@@ -57,7 +57,8 @@ pub fn existing_host(port: u16) -> bool {
     result.unwrap_or(false)
 }
 fn respond(stream: &mut TcpStream, status: &str, mime: &str, body: &[u8]) -> std::io::Result<()> {
-    write!(stream,"HTTP/1.1 {status}\r\nContent-Type: {mime}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://ainavlog.kodekomplete.com; frame-ancestors 'none'; base-uri 'self'\r\nConnection: close\r\n\r\n",body.len())?;
+    let port = stream.local_addr()?.port();
+    write!(stream,"HTTP/1.1 {status}\r\nContent-Type: {mime}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; frame-src 'self' http://localhost:{port}/google; connect-src 'self' https://ainavlog.kodekomplete.com https://www.googleapis.com/oauth2/v3/certs; frame-ancestors 'none'; base-uri 'self'\r\nConnection: close\r\n\r\n",body.len())?;
     stream.write_all(body)
 }
 pub fn handle(
@@ -103,6 +104,14 @@ pub fn handle(
             .map(|(_, v)| v.trim())
             .collect::<Vec<_>>()
     };
+    // Google scripts run only on a separate origin with no access to the
+    // desktop session token, embedded app assets or maintenance endpoints.
+    let login_host = format!("localhost:{}", stream.local_addr()?.port());
+    if header("Host") == [login_host.as_str()] && method == "GET" && target == "/google" {
+        let page = include_bytes!("google.html");
+        write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer-when-downgrade\r\nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src https://accounts.google.com/gsi/; img-src https://accounts.google.com data:; frame-ancestors http://{address}; base-uri 'none'\r\nConnection: close\r\n\r\n", page.len())?;
+        return stream.write_all(page);
+    }
     if header("Host") != [address] {
         return respond(&mut stream, "403 Forbidden", "text/plain", b"Invalid host");
     }

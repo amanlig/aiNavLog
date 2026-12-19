@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1180" height="754" viewBox="0 0 1180 754" role="img" aria-labelledby="title desc">
-<title id="title">aiNavLog project plan, December 18, 2026</title>
-<desc id="desc">Maintenance verified on three platforms. Google and Facebook sign-in precedes the route log. Live engine status is deferred beyond the January prototype.</desc>
+<title id="title">aiNavLog project plan, December 19, 2026</title>
+<desc id="desc">Maintenance verified on three platforms. Google sign-in verified. Facebook sign-in comes next. Live engine status is deferred beyond the January prototype.</desc>
 <style>text{font-family:Arial,sans-serif}</style>
 <rect x="0" y="0" width="1180" height="754" rx="0" fill="white"/>
 <rect x="0" y="0" width="1180" height="106" rx="0" fill="#102e45"/>
 <text x="28" y="45" font-size="32" fill="white" font-weight="700" text-anchor="start">aiNavLog  /  Project plan</text>
-<text x="1150" y="43" font-size="17" fill="#a2eadb" font-weight="700" text-anchor="end">18 DEC 2026</text>
-<text x="28" y="81" font-size="21" fill="white" font-weight="400" text-anchor="start">Maintenance verified on Windows 0.1.16, iOS 1.0.0 (16) and Android 1.0.0 (16)</text>
+<text x="1150" y="43" font-size="17" fill="#a2eadb" font-weight="700" text-anchor="end">19 DEC 2026</text>
+<text x="28" y="81" font-size="21" fill="white" font-weight="400" text-anchor="start">Google sign-in verified on Windows 0.1.20, iOS 1.0.0 (17) and Android 1.0.0 (17)</text>
 <text x="28" y="145" font-size="16" fill="#456073" font-weight="700" text-anchor="start">JAN 2027 PROTOTYPE</text>
 <text x="330" y="145" font-size="15" fill="#456073" font-weight="700" text-anchor="start">Nov 23</text>
 <rect x="326" y="160" width="1" height="396" rx="0" fill="#d6e3ec"/>
@@ -39,7 +39,7 @@
 <rect x="494" y="241" width="144" height="36" rx="6" fill="#087564"/>
 <text x="566" y="265" font-size="16" fill="white" font-weight="700" text-anchor="middle">Dec 7–18</text>
 <rect x="24" y="292" width="1128" height="1" rx="0" fill="#d6e3ec"/>
-<text x="28" y="319" font-size="19" fill="#102e45" font-weight="700" text-anchor="start">Google and Facebook sign-in</text>
+<text x="28" y="319" font-size="19" fill="#102e45" font-weight="700" text-anchor="start">Facebook sign-in</text>
 <text x="28" y="341" font-size="16" fill="#225d9f" font-weight="400" text-anchor="start">Next</text>
 <rect x="662" y="307" width="144" height="36" rx="6" fill="#225d9f"/>
 <text x="734" y="331" font-size="16" fill="white" font-weight="700" text-anchor="middle">Dec 21–Jan 1</text>
@@ -60,7 +60,7 @@
 <text x="734" y="529" font-size="16" fill="white" font-weight="700" text-anchor="middle">Review delivery and automated checks at each milestone</text>
 <rect x="24" y="566" width="1132" height="66" rx="8" fill="#e7f2ff"/>
 <text x="40" y="606" font-size="16" fill="#225d9f" font-weight="700" text-anchor="start">DEC 31 REVIEW</text>
-<text x="212" y="606" font-size="20" fill="#102e45" font-weight="700" text-anchor="start">Verify Google and Facebook sign-in and access to existing boat records.</text>
+<text x="212" y="606" font-size="20" fill="#102e45" font-weight="700" text-anchor="start">Review both sign-in methods, sessions and access to existing boat records.</text>
 <rect x="24" y="642" width="1132" height="66" rx="8" fill="#fff3e2"/>
 <text x="40" y="682" font-size="16" fill="#96520d" font-weight="700" text-anchor="start">DEFERRED</text>
 <text x="212" y="682" font-size="19" fill="#102e45" font-weight="400" text-anchor="start">Live Engine status  •  DataHub Pro access for aiNavLog is unconfirmed.</text>

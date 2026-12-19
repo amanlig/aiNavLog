@@ -1,6 +1,7 @@
 import ExpoModulesCore
 // Rust C declarations are exposed by this pod's public ainavlog.h header.
 import CoreBluetooth
+import Security
 
 // Swift connects Expo to Rust; btleplug owns scanning and CoreBluetooth callbacks.
 public class AiNavLogModule: Module {
@@ -15,6 +16,18 @@ public class AiNavLogModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("AiNavLog")
+    AsyncFunction("verifyGoogleSignature") { (pem: String, message: String, signature: String) -> Bool in
+      let body = pem.replacingOccurrences(of: "-----BEGIN CERTIFICATE-----", with: "")
+        .replacingOccurrences(of: "-----END CERTIFICATE-----", with: "")
+      var encoded = signature.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+      while encoded.count % 4 != 0 { encoded += "=" }
+      guard let der = Data(base64Encoded: body, options: .ignoreUnknownCharacters),
+            let certificate = SecCertificateCreateWithData(nil, der as CFData),
+            let key = SecCertificateCopyKey(certificate),
+            let bytes = Data(base64Encoded: encoded) else { return false }
+      return SecKeyVerifySignature(key, .rsaSignatureMessagePKCS1v15SHA256,
+        Data(message.utf8) as CFData, bytes as CFData, nil)
+    }
     AsyncFunction("start") { () -> Void in
       guard self.foreground else { throw NSError(domain: "AiNavLog", code: -1, userInfo: [NSLocalizedDescriptionKey: "Open aiNavLog to connect the simulator."]) }
       let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)

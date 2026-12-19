@@ -119,3 +119,9 @@ included in this package.
 The ZIP/Install.cmd delivery attempted during November 24 was superseded by the
 NSIS setup EXE. Future releases must use the setup format unless the owner explicitly
 requests another format. `aiNavLog.exe` is the application, not the installer.
+
+Optional Google sign-in requires an internet connection. Choose Continue with Google
+on startup or Continue offline. Open the boat name later to sign in or out. Close the sign-in window to cancel. The
+verified account is held in memory until expiry, reload, sign-out or exit.
+Sign-out affects aiNavLog only. Local records remain accessible to anyone
+using this Windows profile and are never uploaded by sign-in.

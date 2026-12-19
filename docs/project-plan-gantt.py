@@ -1,4 +1,4 @@
-"""Generate the December 18 aiNavLog checkpoint chart. End dates are exclusive."""
+"""Generate the December 19 aiNavLog checkpoint chart. End dates are exclusive."""
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
@@ -10,7 +10,7 @@ TEAL, BLUE, AMBER = '#087564', '#225d9f', '#96520d'
 ROWS = [
     ('Electrical stabilization', 'Original window', '2026-11-23', '2026-12-05', AMBER),
     ('Engine maintenance', 'Verified', '2026-12-07', '2026-12-19', TEAL),
-    ('Google and Facebook sign-in', 'Next', '2026-12-21', '2027-01-02', BLUE),
+    ('Facebook sign-in', 'Next', '2026-12-21', '2027-01-02', BLUE),
     ('Route log', 'Planned', '2027-01-04', '2027-01-16', BLUE),
     ('Route story', 'Planned', '2027-01-18', '2027-01-30', BLUE),
     ('Distribution and CI', 'Ongoing', '2026-11-23', '2027-01-30', MUTED),
@@ -24,8 +24,8 @@ def x(day):
 def main():
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="754" '
            'viewBox="0 0 1180 754" role="img" aria-labelledby="title desc">',
-           '<title id="title">aiNavLog project plan, December 18, 2026</title>',
-           '<desc id="desc">Maintenance verified on three platforms. Google and Facebook sign-in precedes the route log. '
+           '<title id="title">aiNavLog project plan, December 19, 2026</title>',
+           '<desc id="desc">Maintenance verified on three platforms. Google sign-in verified. Facebook sign-in comes next. '
            'Live engine status is deferred beyond the January prototype.</desc>',
            '<style>text{font-family:Arial,sans-serif}</style>']
 
@@ -40,8 +40,8 @@ def main():
     box(0, 0, 1180, 754, 'white')
     box(0, 0, 1180, 106, NAVY)
     text(28, 45, 'aiNavLog  /  Project plan', 32, 'white', 700)
-    text(1150, 43, '18 DEC 2026', 17, '#a2eadb', 700, 'end')
-    text(28, 81, 'Maintenance verified on Windows 0.1.16, iOS 1.0.0 (16) and Android 1.0.0 (16)', 21, 'white')
+    text(1150, 43, '19 DEC 2026', 17, '#a2eadb', 700, 'end')
+    text(28, 81, 'Google sign-in verified on Windows 0.1.20, iOS 1.0.0 (17) and Android 1.0.0 (17)', 21, 'white')
     text(28, 145, 'JAN 2027 PROTOTYPE', 16, MUTED, 700)
     for week in range(10):
         day = START + timedelta(weeks=week)
@@ -63,7 +63,7 @@ def main():
         text((x(first)+x(stop))//2, y+39, caption, 16, 'white', 700, 'middle')
     box(24, 566, 1132, 66, '#e7f2ff', 8)
     text(40, 606, 'DEC 31 REVIEW', 16, BLUE, 700)
-    text(212, 606, 'Verify Google and Facebook sign-in and access to existing boat records.', 20, NAVY, 700)
+    text(212, 606, 'Review both sign-in methods, sessions and access to existing boat records.', 20, NAVY, 700)
     box(24, 642, 1132, 66, '#fff3e2', 8)
     text(40, 682, 'DEFERRED', 16, AMBER, 700)
     text(212, 682, 'Live Engine status  •  DataHub Pro access for aiNavLog is unconfirmed.', 19)

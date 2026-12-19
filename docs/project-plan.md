@@ -13,14 +13,16 @@ The **beta version is the MVP**, a later product stage; internal TestFlight and
 Google Play builds of the POC do not by themselves mean the MVP is complete or
 ready for beta. MVP scope and acceptance criteria remain to be agreed.
 
-## December 18, 2026 checkpoint
+## December 19, 2026 checkpoint
 
 The owner verified the maintenance update on **Windows 0.1.16, iOS 1.0.0 (16)
 and Android 1.0.0 (16)**. The [December 18 handoff](status/status-2026-12-18.md)
 records the tests, installer checksum and mobile submissions.
 
-**Google and Facebook sign-in comes next.** At the December 31 review,
-verify both providers, session handling and access to existing boat records.
+The owner [verified Google sign-in](status/status-2026-12-19.md#google-sign-in-verified-on-all-platforms)
+on Windows 0.1.20 and on iOS and Android 1.0.0 (17).
+**Facebook sign-in comes next.** The December 31 review covers both providers,
+session handling and access to existing boat records.
 The route log follows on January 4, with a January 15 review of recording,
 local storage, playback and location gaps.
 
@@ -34,10 +36,10 @@ affects future telemetry work only. No exact release day has been set.
 
 ## Proof-of-concept success conditions
 
-| Owner requirement | December 18 assessment | Remaining evidence |
+| Owner requirement | December 19 assessment | Remaining evidence |
 | --- | --- | --- |
 | Deploy to iPhone, Android and Windows | **Verified** on all three platforms | Keep the tested builds as the regression baseline. |
-| Authenticate with Google and Facebook | **Planned next** | Verify each provider, session handling and access to local boat records. |
+| Authenticate with Google and Facebook | **Google verified on all three platforms** | Implement Facebook sign-in and review session handling and local boat record access. |
 | Electrical status and maintenance | **Partial**. The 2D maintenance workflow is provisionally accepted. The iPhone received simulated battery readings. | Test Bluetooth recovery, permissions and reading retention across restart and update. Verify Android reception and agree on required hardware evidence. |
 | Engine maintenance | **Verified** on all three platforms | Preserve the 3D model, equipment links, calendars and service history. Live readings are outside January scope. |
 | Route log | **Planned** | Record, save, reopen and display a route with timestamps and visible gaps. |
@@ -101,14 +103,15 @@ and [Device Interface implementation view](device-interface-implementation-view.
 
 ## Schedule — rebaselined November 21
 
-Updated December 18. The original windows below distinguish the work completed
+Updated December 19. The original windows below distinguish the work completed
 from outstanding acceptance checks. Future dates remain provisional.
 
 | Workstream | Window | Review | Outcome or next check |
 | --- | --- | --- | --- |
 | Electrical and mobile stabilization | Nov 23–Dec 4, 2026 | Dec 4 target | Electrical maintenance provisionally accepted. Radio and lifecycle checks remain open. |
 | Engine maintenance | Dec 7–18, 2026 | Dec 18 | Maintenance verified across platforms. Live Engine status is deferred beyond the prototype. |
-| Google and Facebook sign-in | Dec 21, 2026–Jan 1, 2027 | Dec 31 | Verify both sign-in methods, session handling and access to boat records. |
+| Google sign-in | Dec 19, 2026 | Dec 19 | Owner verified sign-in on Windows, iOS and Android. |
+| Facebook sign-in and access review | Dec 21, 2026–Jan 1, 2027 | Dec 31 | Test Facebook on all three platforms, recheck Google and review session handling and access to boat records. |
 | Route log | Jan 4–15, 2027 | Jan 15 | Review the local recording and replay flow, location permissions and offline limits. |
 | Route story | Jan 18–29, 2027 | Jan 29 | Preview and explicitly export or share a story from a saved route. |
 | Distribution and CI | Parallel | Each checkpoint | Deployment verified. Check runner compatibility and demonstrate that a failing check blocks delivery. |
@@ -118,7 +121,7 @@ its original work window. Remaining Electrical checks have no assigned dates.
 
 ```mermaid
 gantt
-    title aiNavLog — December 18 checkpoint
+    title aiNavLog — December 19 checkpoint
     dateFormat YYYY-MM-DD
     axisFormat %b %d
     todayMarker off
@@ -126,9 +129,11 @@ gantt
     Electrical stabilization window     :electrical, 2026-11-23, 2026-12-05
     Engine maintenance                  :done, engine, 2026-12-07, 2026-12-19
     Verified on three platforms         :milestone, done, verified, 2026-12-18, 0d
-    section Provisional
-    Google and Facebook sign-in         :auth, 2026-12-21, 2027-01-02
+    section Authentication
+    Google sign-in verified             :milestone, done, google, 2026-12-19, 0d
+    Facebook sign-in and access review  :auth, 2026-12-21, 2027-01-02
     Sign-in review                      :milestone, 2026-12-31, 0d
+    section Provisional
     Route log                           :route, 2027-01-04, 2027-01-16
     Route review                        :milestone, 2027-01-15, 0d
     Route story                         :story, 2027-01-18, 2027-01-30
@@ -166,7 +171,7 @@ January 29 now covers Route story only. See the [schedule correction](status/sta
 | Oct 30 | Deliver a native-enabled build through established distribution; verify updating the installed demo. Claim stored-reading retention only after phone storage exists and an update test passes |
 | Nov 13 | Review Android native/device evidence independently; do not treat the emulator's install or iPhone pass as Android radio qualification |
 
-The October 16 checkpoint and execution gates are historical. Use the December 18 update above for current planning.
+The October 16 checkpoint and execution gates are historical. Use the December 19 update above for current planning.
 
 ## Delivery approach
 
@@ -326,8 +331,8 @@ for the repeatable demonstration and browser test.
 
 ## 2. POC distribution and future MVP beta distribution
 
-**December 18, 2026.** The owner verified Windows 0.1.16 and both mobile
-1.0.0 build 16 releases. Distribution uses the standard Windows NSIS installer,
+**December 19, 2026.** The owner verified Google sign-in on Windows 0.1.20
+and both mobile 1.0.0 build 17 releases. Distribution uses the standard Windows NSIS installer,
 Apple TestFlight and Google Play internal testing. Native Bluetooth lifecycle
 and stored-reading retention across updates remain separate acceptance checks.
 
@@ -458,13 +463,24 @@ Document which simulated readings can be tested while hardware access is pending
 
 ## 4. Authentication / authorization
 
-**Week 1:** finalize the ownership/access policy designed in slice 1 and choose the
-identity/session architecture. Implement Google and Facebook sign-in and protected
-credential storage. Apple sign-in is not among the owner’s POC success conditions.
+**Verified December 19.** [Google sign-in](google-sign-in.md) works on Windows,
+iOS and Android. The Android tablet passed after the Google OAuth registration
+was corrected to use the Play app signing certificate. The alternate Android
+account picker and clearer errors are local changes made after build 17.
 
-**Week 2:** enforce authorization at data access boundaries, test provider callbacks,
-sign-out, expired sessions, account switching and policy-defined offline access.
-Verify access to pre-sign-in local records without data loss or cross-account leaks.
+**Next — Facebook authentication.** Configure the Meta app and platform
+callbacks for Windows, iOS and Android. Add Continue with Facebook to the
+welcome screen and Boat profile alongside Google. Keep Continue offline
+available. Request only the identity permissions needed to sign in. Keep route
+sharing separate. Test success, cancellation, retry and sign-out on each
+platform, then repeat the Google sign-in checks.
+
+**December 31 review.** Check session expiry, restart, offline behavior and
+switching providers. Records currently remain accessible to anyone using
+the installation. Agree how to handle existing boat records and account
+ownership before restricting access. Enforce the agreed policy at the data
+access boundary and verify existing records survive without cross-account leaks.
+Apple sign-in remains outside the owner's prototype success conditions.
 
 **Done:** supported sign-in flows and session state work, permissions are enforced
 beyond hiding UI controls, and unauthorized local-record access is rejected.
@@ -518,7 +534,7 @@ to assign; access, budgets and supplier commitments are not assumed confirmed.
 | [RISK-03](#engine-telemetry-blocker) / High for future telemetry only | Engine manufacturer, installed engine/ECU, available sensors and compatible gateway | **DataHub Pro access is unconfirmed. January release unaffected.** Signals may be analog, proprietary or available only through an unconfirmed gateway. Missing public protocol documentation, unsupported measurements, no beta-compatible Bluetooth path, cost or procurement delays can prevent a real engine vertical slice within two weeks. | Identify engine make/model/year, existing instruments, connectors, protocols and required measurements. Verify vendor documentation and a feasible read-only Bluetooth gateway before claiming support. Keep simulation work paused while the gateway interface is unresolved. | Product owner: boat/engine details and access; developer: protocol/gateway feasibility. Agree on simulated scope and source before scheduling telemetry. |
 | RISK-04 / High | Victron BMV-712 hardware, firmware, owner setup and boat access | Simulator success may not match actual broadcasts, auxiliary starter voltage or installed shunt measurements. Key provisioning, configuration or unavailable boat access can delay qualification. | Validate the actual model/firmware and advertisement key; configure auxiliary voltage and battery parameters; compare house and starter readings with reference measurements. Keep simulator and live data visibly distinct. Physical qualification remains a release prerequisite, with dates assigned once access is known. | Product owner: hardware/access; developer: interoperability. Access plan Oct 23; physical session target assigned at Oct 30 review; evidence required before beta acceptance. |
 | RISK-05 / High | iOS/Android native Bluetooth/location APIs, device permissions and mobile build tooling | Rust bridge/packaging or OS permission/lifecycle restrictions may prevent reliable reception, recording or background behavior despite passing desktop tests. Build service availability or required native tooling may delay installs. | Choose the build/install workflow in Electrical; demonstrate BLE-to-UI on the physical iPhone early and validate Android separately. Test denied permissions, stale data, reconnect and restart. Explicitly limit unsupported background behavior rather than assume parity. | Developer. Review location handling Jan 15, 2027. Bluetooth lifecycle testing remains open. |
-| RISK-06 / High | Apple, Google and Facebook identity providers; developer consoles and any selected authentication service | Provider setup, callback/signing configuration, external approval requirements or an unresolved session/access design can prevent complete authentication in its window. | Establish provider accounts/configuration before sign-in work begins; settle local-record ownership/access before implementation. Verify each intended provider independently and record incomplete coverage. Keep boat data local; do not imply account switching or cloud synchronization is solved by sign-in. | Product owner: provider access; developer: identity/access implementation. Review provider coverage and access Dec 31, 2026. |
+| RISK-06 / High | Facebook provider setup and local record access | Meta configuration or review requirements may delay Facebook sign-in. Signing in currently leaves all local records accessible. | Confirm Meta app access, register each platform and test Facebook independently. Preserve verified Google sign-in. Agree on record ownership and offline access before adding restrictions. | Owner provides provider access. Developer validates both flows and record access on Dec 31, 2026. |
 | RISK-07 / Medium | Map provider/SDK, location source, map data availability and attribution terms | Rendering, licensing/cost, offline map availability or poor position data can delay the route demo or make saved routes unusable offline. | Select the map/source approach before Route begins; confirm attribution and offline behavior. Persist recorded positions locally and expose gaps. Use a documented local track view if map access is unavailable; never invent geometry. | Developer, with product owner approving costs. Select the location and map approach at kickoff. Review Jan 15, 2027. |
 | RISK-08 / Medium | Facebook/Instagram platform handoff and mobile share facilities | Target apps, supported formats or platform restrictions may prevent direct story handoff. A completed handoff does not establish that a story was published. | Verify platform handoff on target devices; retain previewed local image export as fallback. Report cancellation/failure accurately and require explicit user sharing. | Developer. Review platform sharing and local export Jan 29, 2027. |
 | RISK-09 / Medium | External beta testers, physical devices, vendor support and holiday availability | Lack of representative devices/testers or reduced December availability can leave defects undetected and consume review/rework time. | Recruit testers early, schedule boat/device sessions and confirm December availability. Keep platform/hardware evidence explicit; revise dates or scope if prerequisites are missing. | Product owner: coordination; developer: test evidence. Confirm access before booking hardware tests. Beta readiness remains unscheduled. |

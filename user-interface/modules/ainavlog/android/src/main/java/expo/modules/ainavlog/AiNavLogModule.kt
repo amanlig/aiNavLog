@@ -26,6 +26,14 @@ class AiNavLogModule : Module() {
   }
   override fun definition() = ModuleDefinition {
     Name("AiNavLog")
+    AsyncFunction("verifyGoogleSignature") { pem: String, message: String, signature: String ->
+      val cert = java.security.cert.CertificateFactory.getInstance("X.509")
+        .generateCertificate(pem.byteInputStream())
+      val verifier = java.security.Signature.getInstance("SHA256withRSA")
+      verifier.initVerify(cert.publicKey)
+      verifier.update(message.toByteArray())
+      verifier.verify(android.util.Base64.decode(signature, android.util.Base64.URL_SAFE))
+    }
     AsyncFunction("start") {
       synchronized(lock) {
         check(foreground) { "Open aiNavLog to connect the simulator" }

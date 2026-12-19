@@ -1,3 +1,4 @@
+import { GoogleAccount } from '../auth/GoogleAccount';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -11,6 +12,8 @@ export function AppHeader() {
   const [appearance, setAppearance] = useState(background);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [accountPending, setAccountPending] = useState(false);
+  const busy = saving || accountPending;
   function open(which: 'boat' | 'settings') { setName(boatName); setAppearance(background); setError(''); setDialog(which); }
   async function submit() {
     if (!name.trim()) { setError('Enter a boat name.'); return; }
@@ -26,16 +29,17 @@ export function AppHeader() {
         <Pressable disabled={!ready} onPress={() => open('boat')} accessibilityRole="button" accessibilityLabel={`Boat profile: ${boatName}`} style={s.headerButton}><Text numberOfLines={1} style={s.boat}>{boatName} ▾</Text></Pressable>
       </View>
     </View>
-    <Modal visible={dialog !== null} transparent animationType="fade" onRequestClose={() => { if (!saving) setDialog(null); }}>
+    <Modal visible={dialog !== null} transparent animationType="fade" onRequestClose={() => { if (!busy) setDialog(null); }}>
       <View style={s.overlay}><View accessibilityViewIsModal style={[s.dialog, { backgroundColor: c.panel, borderColor: c.line }]}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 18 }}>
           <Text accessibilityRole="header" style={[s.title, { color: c.ink }]}>{dialog === 'boat' ? 'Boat profile' : 'Settings'}</Text>
           <Text nativeID="boat-name-label" style={{ color: c.muted }}>Boat name</Text>
           <TextInput accessibilityLabel="Boat name" accessibilityLabelledBy="boat-name-label" value={name} onChangeText={setName} maxLength={40} editable={!saving} autoFocus={dialog === 'boat'} autoCapitalize="words" placeholder="My boat" placeholderTextColor={c.muted} style={[s.input, { color: c.ink, borderColor: c.line }]} />
-          {dialog === 'boat' && <Pressable disabled={saving} accessibilityRole="button" onPress={() => setDialog('settings')} style={[s.input, { borderColor: c.line }]}><Text style={{ color: c.accent, fontWeight: '600' }}>Settings →</Text><Text style={{ color: c.muted, marginTop: 6 }}>Choose a white or black background</Text></Pressable>}
-          {dialog === 'settings' && <><Text style={{ color: c.muted }}>Background</Text><View style={s.options}>{(['white', 'black'] as const).map(option => <Pressable key={option} disabled={saving} accessibilityRole="radio" aria-checked={appearance === option} accessibilityState={{ checked: appearance === option }} onPress={() => setAppearance(option)} style={[s.option, { borderColor: appearance === option ? c.accent : c.line, backgroundColor: appearance === option ? c.soft : c.panel }]}><Text style={{ color: c.ink }}>{appearance === option ? '● ' : '○ '}{option === 'white' ? 'White' : 'Black'}</Text></Pressable>)}</View></>}
+          {dialog === 'boat' && <Pressable disabled={busy} accessibilityRole="button" onPress={() => setDialog('settings')} style={[s.input, { borderColor: c.line }]}><Text style={{ color: c.accent, fontWeight: '600' }}>Settings →</Text><Text style={{ color: c.muted, marginTop: 6 }}>Choose a white or black background</Text></Pressable>}
+          {dialog === 'settings' && <><Text style={{ color: c.muted }}>Background</Text><View style={s.options}>{(['white', 'black'] as const).map(option => <Pressable key={option} disabled={busy} accessibilityRole="radio" aria-checked={appearance === option} accessibilityState={{ checked: appearance === option }} onPress={() => setAppearance(option)} style={[s.option, { borderColor: appearance === option ? c.accent : c.line, backgroundColor: appearance === option ? c.soft : c.panel }]}><Text style={{ color: c.ink }}>{appearance === option ? '● ' : '○ '}{option === 'white' ? 'White' : 'Black'}</Text></Pressable>)}</View></>}
+          {dialog === 'boat' && <GoogleAccount disabled={saving} onPending={setAccountPending} />}
           {!!(error || loadError) && <Text accessibilityRole="alert" style={{ color: c.amber }}>{error || loadError}</Text>}
-          <View style={s.options}><Pressable disabled={saving} onPress={() => setDialog(null)} style={s.option} accessibilityRole="button"><Text style={{ color: c.muted }}>Cancel</Text></Pressable><Pressable disabled={saving} onPress={() => { void submit(); }} style={[s.option, { backgroundColor: c.soft }]} accessibilityRole="button"><Text style={{ color: c.accent, fontWeight: '700' }}>{saving ? 'Saving…' : 'Save'}</Text></Pressable></View>
+          <View style={s.options}><Pressable disabled={busy} onPress={() => setDialog(null)} style={s.option} accessibilityRole="button"><Text style={{ color: c.muted }}>Cancel</Text></Pressable><Pressable disabled={busy} onPress={() => { void submit(); }} style={[s.option, { backgroundColor: c.soft }]} accessibilityRole="button"><Text style={{ color: c.accent, fontWeight: '700' }}>{saving ? 'Saving…' : 'Save'}</Text></Pressable></View>
         </ScrollView>
       </View></View>
     </Modal>
